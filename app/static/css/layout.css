@@ -1,4 +1,4 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: graphite-cobalt · v2.0.0 */
 .app-container {
   max-width: var(--container-max);
   margin-inline: auto;
@@ -18,7 +18,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-lg);
+  gap: var(--space-xs) var(--space-lg);
   padding-block: var(--space-sm);
 }
 
@@ -37,14 +37,14 @@
   font-family: var(--font-wordmark);
   font-size: var(--text-wordmark);
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
   text-decoration: none;
 }
 
 .wordmark-mark {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   color: var(--color-accent);
   flex-shrink: 0;
 }
@@ -53,7 +53,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs) var(--space-md);
   min-width: 0;
 }
 
@@ -67,20 +67,25 @@
 .inline-control label {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-ink-2);
+  color: var(--color-muted);
   white-space: nowrap;
 }
 
+.inline-control .select {
+  min-height: 38px;
+  padding-block: var(--space-2xs);
+}
+
 .nav-bar {
-  background-color: var(--color-paper);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background-color: var(--color-surface);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 
 .nav-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
-  padding-block: var(--space-xs);
+  gap: var(--space-2xs);
+  padding-block: var(--space-2xs);
 }
 
 .main-area {
@@ -100,9 +105,16 @@
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--space-lg);
   align-items: start;
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
 }
 
 .stack-md {
@@ -115,7 +127,7 @@
 .stack-sm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   min-width: 0;
 }
 
@@ -152,6 +164,12 @@
   }
 
   .inline-control {
-    flex: 1 1 140px;
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .inline-control .select {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }

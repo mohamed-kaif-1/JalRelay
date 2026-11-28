@@ -57,7 +57,7 @@
     <section id="view-report" aria-labelledby="heading-report">
       <div class="view-toolbar">
         <div class="stack-sm">
-          <h1 id="heading-report" class="section-title">Volunteer H2S observation</h1>
+          <h1 id="heading-report" class="section-title">Record observation</h1>
           <p id="refresh-disclosure" class="muted-note">Saved draft fields persist on the server; unsaved audio recordings are lost on page refresh.</p>
         </div>
         <div class="action-row">
@@ -71,15 +71,24 @@
 
       <div class="workspace-grid">
         <section class="panel stack-md" aria-labelledby="heading-voice">
-          <div class="stack-sm">
+          <div class="meta-strip">
             <h2 id="heading-voice" class="panel-title">Voice reporting</h2>
-            <p id="voice-capability-msg" class="muted-note">Record up to 25 seconds in Tamil, English, or Tanglish.</p>
+            <span id="rec-state-badge" class="badge tabular"><span class="rec-dot" aria-hidden="true"></span><span id="rec-state-text">Idle · 00:00 / 00:25</span></span>
           </div>
-          <div class="action-row">
-            <button id="btn-record" type="button" class="btn btn--primary">Record</button>
-            <button id="btn-stop" type="button" class="btn btn--secondary" disabled>Stop</button>
-            <button id="btn-cancel-rec" type="button" class="btn btn--subtle" disabled>Cancel</button>
-            <span id="rec-state-badge" class="badge tabular">Idle (00:00 / 00:25)</span>
+          <p id="voice-capability-msg" class="muted-note">Speak up to 25 seconds in Tamil, English, or Tanglish.</p>
+          <div class="stack-sm">
+            <button id="btn-record" type="button" class="btn btn--primary btn--record">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <path d="M12 17v5M8 22h8" />
+              </svg>
+              <span id="btn-record-label">Start recording</span>
+            </button>
+            <div id="rec-active-actions" class="action-row" hidden>
+              <button id="btn-stop" type="button" class="btn btn--secondary" disabled hidden>Stop and process</button>
+              <button id="btn-cancel-rec" type="button" class="btn btn--subtle" disabled hidden>Cancel</button>
+            </div>
           </div>
           <div id="voice-error-banner" class="banner banner--error" hidden></div>
           <div id="clarification-box" class="well well--highlight stack-sm" hidden>
@@ -87,9 +96,9 @@
             <p id="clarify-message"></p>
             <div id="clarify-options" class="action-row"></div>
           </div>
-          <div class="well stack-sm">
+          <div id="voice-turn-result" class="well stack-sm" hidden>
             <h3 id="heading-transcript" class="panel-title">Latest transcript and reply</h3>
-            <p id="transcript-text" class="muted-note">No voice turn recorded yet.</p>
+            <p id="transcript-text" class="muted-note"></p>
             <p id="reply-display-text"></p>
             <audio id="reply-audio" controls hidden></audio>
             <p id="reply-audio-fallback" class="muted-note" hidden></p>
@@ -105,61 +114,70 @@
               </div>
               <span id="report-state-badge" class="badge badge--draft">Draft</span>
             </div>
+            <div id="coordinator-request-banner" class="banner banner--warn" hidden></div>
             <div id="conflict-banner" class="banner banner--warn" hidden>
               <span id="conflict-message"></span>
               <button id="btn-reload-report" type="button" class="btn btn--secondary">Reload latest</button>
             </div>
             <div id="missing-summary" class="muted-note"></div>
             <form id="report-form" class="stack-md" novalidate>
-              <div class="field">
-                <label for="field-source">Water source <span class="req-tag">(required)</span></label>
-                <select id="field-source" class="select" required aria-required="true" aria-describedby="err-source"></select>
-                <div id="err-source" class="field-msg"></div>
-              </div>
-              <div class="row-2col">
+              <fieldset class="form-section">
+                <legend class="group-title">Sample details</legend>
                 <div class="field">
-                  <label for="field-sample-id">Sample ID <span class="req-tag">(required)</span></label>
-                  <input id="field-sample-id" class="input tabular" type="text" maxlength="40" placeholder="0072" required aria-required="true" aria-describedby="err-sample-id" />
-                  <div id="err-sample-id" class="field-msg"></div>
+                  <label for="field-source">Water source <span class="req-tag">(required)</span></label>
+                  <select id="field-source" class="select" required aria-required="true" aria-describedby="err-source"></select>
+                  <div id="err-source" class="field-msg"></div>
                 </div>
+                <div class="row-2col">
+                  <div class="field">
+                    <label for="field-sample-id">Sample ID <span class="req-tag">(required)</span></label>
+                    <input id="field-sample-id" class="input tabular" type="text" maxlength="40" placeholder="0072" required aria-required="true" aria-describedby="err-sample-id" />
+                    <div id="err-sample-id" class="field-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label for="field-test-type">Test type</label>
+                    <input id="field-test-type" class="input" type="text" value="H2S vial observation" readonly />
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="form-section">
+                <legend class="group-title">Collection and observation times</legend>
+                <div class="row-2col">
+                  <div class="field">
+                    <label for="field-collected-date">Collection date (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-collected-date" class="input tabular" type="date" required aria-required="true" aria-describedby="err-collected" />
+                  </div>
+                  <div class="field">
+                    <label for="field-collected-time">Collection time (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-collected-time" class="input tabular" type="time" required aria-required="true" aria-describedby="err-collected" />
+                  </div>
+                </div>
+                <div id="err-collected" class="field-msg"></div>
+                <div class="row-2col">
+                  <div class="field">
+                    <label for="field-observed-date">Observation date (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-observed-date" class="input tabular" type="date" required aria-required="true" aria-describedby="err-observed" />
+                  </div>
+                  <div class="field">
+                    <label for="field-observed-time">Observation time (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-observed-time" class="input tabular" type="time" required aria-required="true" aria-describedby="err-observed" />
+                  </div>
+                </div>
+                <div id="err-observed" class="field-msg"></div>
+              </fieldset>
+              <fieldset class="form-section">
+                <legend class="group-title">Appearance</legend>
                 <div class="field">
-                  <label for="field-test-type">Test type</label>
-                  <input id="field-test-type" class="input" type="text" value="H2S vial observation" readonly />
-                  <div class="field-msg">Fixed Round 2 test type</div>
+                  <label for="field-appearance">Vial appearance <span class="req-tag">(required)</span></label>
+                  <select id="field-appearance" class="select" required aria-required="true" aria-describedby="err-appearance">
+                    <option value="">Select observation</option>
+                    <option value="blackened">Blackened</option>
+                    <option value="unchanged">Unchanged</option>
+                    <option value="unclear">Unclear</option>
+                  </select>
+                  <div id="err-appearance" class="field-msg"></div>
                 </div>
-              </div>
-              <div class="row-2col">
-                <div class="field">
-                  <label for="field-collected-date">Collection date (IST) <span class="req-tag">(required)</span></label>
-                  <input id="field-collected-date" class="input tabular" type="date" required aria-required="true" aria-describedby="err-collected" />
-                </div>
-                <div class="field">
-                  <label for="field-collected-time">Collection time (IST) <span class="req-tag">(required)</span></label>
-                  <input id="field-collected-time" class="input tabular" type="time" required aria-required="true" aria-describedby="err-collected" />
-                </div>
-              </div>
-              <div id="err-collected" class="field-msg"></div>
-              <div class="row-2col">
-                <div class="field">
-                  <label for="field-observed-date">Observation date (IST) <span class="req-tag">(required)</span></label>
-                  <input id="field-observed-date" class="input tabular" type="date" required aria-required="true" aria-describedby="err-observed" />
-                </div>
-                <div class="field">
-                  <label for="field-observed-time">Observation time (IST) <span class="req-tag">(required)</span></label>
-                  <input id="field-observed-time" class="input tabular" type="time" required aria-required="true" aria-describedby="err-observed" />
-                </div>
-              </div>
-              <div id="err-observed" class="field-msg"></div>
-              <div class="field">
-                <label for="field-appearance">Vial appearance <span class="req-tag">(required)</span></label>
-                <select id="field-appearance" class="select" required aria-required="true" aria-describedby="err-appearance">
-                  <option value="">Select observation</option>
-                  <option value="blackened">Blackened</option>
-                  <option value="unchanged">Unchanged</option>
-                  <option value="unclear">Unclear</option>
-                </select>
-                <div id="err-appearance" class="field-msg"></div>
-              </div>
+              </fieldset>
               <div class="action-row">
                 <button id="btn-save-draft" type="submit" class="btn btn--primary">Save draft</button>
                 <button id="btn-open-confirm" type="button" class="btn btn--secondary" disabled>Review and confirm</button>

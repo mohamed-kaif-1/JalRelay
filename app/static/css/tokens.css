@@ -1,38 +1,38 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: warm-peach-teal · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: graphite-cobalt · v2.0.0 */
 
 :root {
-  /* Warm peach & crisp white surfaces */
-  --color-paper: #FFF8F3;
-  --color-paper-2: #FFF0E5;
+  /* Surfaces */
+  --color-paper: #F5F6F8;
+  --color-paper-2: #EEF1F6;
   --color-surface: #FFFFFF;
-  --color-highlight: #FFE0CC;
-  --color-rule: #E5D8CE;
-  --color-field-border: #7A726C;
+  --color-highlight: #EAF0FF;
+  --color-rule: #E2E6ED;
+  --color-field-border: #758195;
 
   /* Ink */
-  --color-ink: #242B2A;
-  --color-ink-2: #3A4341;
-  --color-muted: #59635F;
+  --color-ink: #18212F;
+  --color-ink-2: #2C374B;
+  --color-muted: #596579;
 
-  /* Deep teal primary actions and focus */
-  --color-accent: #075E59;
-  --color-accent-hover: #054A46;
-  --color-accent-active: #043B38;
-  --color-accent-soft: #FFE0CC;
+  /* Cobalt blue primary actions & focus */
+  --color-accent: #2457E7;
+  --color-accent-hover: #1D47C4;
+  --color-accent-active: #183CA6;
+  --color-accent-soft: #EAF0FF;
   --color-accent-ink: #FFFFFF;
-  --color-focus: #075E59;
+  --color-focus: #2457E7;
 
-  /* Semantic status tokens (all >= 4.5:1 on their soft fills and #FFFFFF) */
-  --color-info: #164E63;
-  --color-info-soft: #E0F2FE;
+  /* Semantic status tokens (always paired with text and icons) */
+  --color-info: #1D4ED8;
+  --color-info-soft: #EAF0FF;
   --color-ok: #14532D;
   --color-ok-soft: #DCFCE7;
   --color-warn: #7C2D12;
-  --color-warn-soft: #FFEDD5;
-  --color-error: #881337;
-  --color-error-soft: #FFE4E6;
+  --color-warn-soft: #FEF3C7;
+  --color-error: #991B1B;
+  --color-error-soft: #FEE2E2;
 
-  /* Typography (Instrument Sans + Noto Sans Tamil; Goldnic excluded due to commercial license) */
+  /* Typography */
   --font-display: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-tamil: "Noto Sans Tamil", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
@@ -45,23 +45,23 @@
   --space-sm: 12px;
   --space-md: 16px;
   --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
 
   /* Type scale */
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lead: 1.125rem;
   --text-title: 1.25rem;
-  --text-section: 1.5rem;
-  --text-wordmark: 1.25rem;
+  --text-section: 1.9375rem;
+  --text-wordmark: 1.1875rem;
 
   /* Radii & elevation */
   --radius-input: 8px;
   --radius-card: 12px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: 0 1px 3px rgba(36, 43, 42, 0.06);
+  --shadow-card: 0 1px 2px rgba(24, 33, 47, 0.05), 0 1px 3px rgba(24, 33, 47, 0.04);
 
   /* Motion */
   --dur-micro: 120ms;
@@ -69,7 +69,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Layout */
-  --container-max: 1360px;
+  --container-max: 1280px;
   --z-base: 1;
   --z-raised: 10;
   --z-sticky: 200;

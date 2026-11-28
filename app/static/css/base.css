@@ -1,4 +1,4 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: graphite-cobalt · v2.0.0 */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -31,7 +31,7 @@ body {
 h1, h2, h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   text-wrap: balance;
   overflow-wrap: break-word;

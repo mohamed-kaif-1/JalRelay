@@ -14,12 +14,15 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
   const btnRecord = document.getElementById("btn-record");
   const btnStop = document.getElementById("btn-stop");
   const btnCancel = document.getElementById("btn-cancel-rec");
+  const recActions = document.getElementById("rec-active-actions");
   const recBadge = document.getElementById("rec-state-badge");
+  const recBadgeText = document.getElementById("rec-state-text");
   const capMsg = document.getElementById("voice-capability-msg");
   const voiceErr = document.getElementById("voice-error-banner");
   const clarifyBox = document.getElementById("clarification-box");
   const clarifyMsg = document.getElementById("clarify-message");
   const clarifyOpts = document.getElementById("clarify-options");
+  const turnResultBox = document.getElementById("voice-turn-result");
   const transcriptEl = document.getElementById("transcript-text");
   const replyDisplayEl = document.getElementById("reply-display-text");
   const replyAudioEl = document.getElementById("reply-audio");
@@ -36,6 +39,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
 
   const stateBadge = document.getElementById("report-state-badge");
   const sampleHero = document.getElementById("report-sample-hero");
+  const coordBanner = document.getElementById("coordinator-request-banner");
   const metaText = document.getElementById("report-meta-text");
   const missingEl = document.getElementById("missing-summary");
   const conflictBanner = document.getElementById("conflict-banner");
@@ -54,12 +58,8 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
   }
 
   function clearErrors() {
-    ["err-source", "err-sample-id", "err-collected", "err-observed", "err-appearance"].forEach((id) =>
-      setFieldError(id, "")
-    );
-    [fSource, fSample, fColDate, fColTime, fObsDate, fObsTime, fAppear].forEach((el) =>
-      el.removeAttribute("aria-invalid")
-    );
+    ["err-source", "err-sample-id", "err-collected", "err-observed", "err-appearance"].forEach((id) => setFieldError(id, ""));
+    [fSource, fSample, fColDate, fColTime, fObsDate, fObsTime, fAppear].forEach((el) => el.removeAttribute("aria-invalid"));
     voiceErr.hidden = true;
     voiceErr.textContent = "";
   }
@@ -123,6 +123,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     );
     if (!rep) {
       if (sampleHero) sampleHero.textContent = "—";
+      if (coordBanner) coordBanner.hidden = true;
       metaText.textContent = "No active draft";
       btnConfirm.disabled = true;
       btnSave.disabled = true;
@@ -135,6 +136,15 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       sampleHero.textContent = rep.fields.sample_id
         ? `${copy.samplePrefix} ${rep.fields.sample_id}`
         : `${copy.samplePrefix}: ${copy.unset}`;
+    }
+    if (coordBanner) {
+      const reason = rep.latest_event?.reason;
+      if (rep.state === "needs_information" && reason) {
+        coordBanner.textContent = `${copy.coordinatorRequest}: ${reason}`;
+        coordBanner.hidden = false;
+      } else {
+        coordBanner.hidden = true;
+      }
     }
     metaText.textContent = `Report ${rep.report_id} · Version ${rep.version} · Round ${rep.submission_round}`;
     const missingNames = rep.missing_fields.map((k) => fieldLabel(k, state.language));
@@ -173,12 +183,16 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     btnRecord.disabled = !canVoice || !editable || isRec;
     btnStop.disabled = !isRec;
     btnCancel.disabled = !isRec;
+    btnStop.hidden = !isRec;
+    btnCancel.hidden = !isRec;
+    if (recActions) recActions.hidden = !isRec;
+    recBadge.classList.toggle("badge--recording", isRec);
     if (!canVoice) {
       capMsg.textContent = UI_COPY[state.language].noKeyVoice;
     } else if (!isVol) {
       capMsg.textContent = "Switch actor to a Volunteer to record or edit observations.";
     } else {
-      capMsg.textContent = "Record up to 25 seconds in Tamil, English, or Tanglish.";
+      capMsg.textContent = "Speak up to 25 seconds in Tamil, English, or Tanglish.";
     }
   }
 
@@ -192,16 +206,9 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     const hasAmbigSource = issues.some((i) => i.field === "source_id");
     if (hasAmbigSource) {
       for (const src of state.sources.filter((s) => s.aliases.includes("school tap"))) {
-        const b = elText(
-          "button",
-          sourceLabel(state.sources, src.source_id, state.language),
-          "btn btn--secondary"
-        );
+        const b = elText("button", sourceLabel(state.sources, src.source_id, state.language), "btn btn--secondary");
         b.type = "button";
-        b.addEventListener("click", async () => {
-          fSource.value = src.source_id;
-          await saveTypedDraft();
-        });
+        b.addEventListener("click", async () => { fSource.value = src.source_id; await saveTypedDraft(); });
         clarifyOpts.appendChild(b);
       }
     }
@@ -249,11 +256,10 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
         announce("Draft reloaded after version conflict.", true);
       } else if (err.code === "VALIDATION_ERROR") {
         const fe = err.fieldErrors || {};
-        if (fe.source_id) { setFieldError("err-source", fe.source_id); fSource.setAttribute("aria-invalid", "true"); }
-        if (fe.sample_id) { setFieldError("err-sample-id", fe.sample_id); fSample.setAttribute("aria-invalid", "true"); }
-        if (fe.collected_at) { setFieldError("err-collected", fe.collected_at); fColDate.setAttribute("aria-invalid", "true"); }
-        if (fe.observed_at) { setFieldError("err-observed", fe.observed_at); fObsDate.setAttribute("aria-invalid", "true"); }
-        if (fe.appearance) { setFieldError("err-appearance", fe.appearance); fAppear.setAttribute("aria-invalid", "true"); }
+        const map = [["source_id", "err-source", fSource], ["sample_id", "err-sample-id", fSample], ["collected_at", "err-collected", fColDate], ["observed_at", "err-observed", fObsDate], ["appearance", "err-appearance", fAppear]];
+        for (const [k, errId, el] of map) {
+          if (fe[k]) { setFieldError(errId, fe[k]); el.setAttribute("aria-invalid", "true"); }
+        }
         announce("Validation error in draft fields.", true);
       } else {
         voiceErr.textContent = err.message;
@@ -271,7 +277,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     invalidateConfirmation();
     const ctrl = new AbortController();
     state.inFlightAbort = ctrl;
-    recBadge.textContent = "Processing...";
+    if (recBadgeText) recBadgeText.textContent = "Processing…";
     const fd = new FormData();
     fd.append("audio", blob, "turn.webm");
     fd.append("language", state.language);
@@ -283,6 +289,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       transcriptEl.textContent = turn.transcript || "(empty transcript)";
       replyDisplayEl.textContent = turn.reply.display_text;
       renderReplyAudio(replyAudioEl, replyFallbackEl, turn.reply);
+      if (turnResultBox) turnResultBox.hidden = false;
       state.currentReport = turn.report;
       showClarifications(turn.issues);
       await onReloadReports();
@@ -301,7 +308,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       }
     } finally {
       state.inFlightAbort = null;
-      recBadge.textContent = "Idle (00:00 / 00:25)";
+      if (recBadgeText) recBadgeText.textContent = "Idle · 00:00 / 00:25";
       updateVoiceControls();
     }
   }

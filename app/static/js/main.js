@@ -18,7 +18,7 @@ const actorSelect = document.getElementById("actor-select");
 const langSelect = document.getElementById("lang-select");
 const envBadge = document.getElementById("env-badge");
 const globalBanner = document.getElementById("global-banner");
-const recBadge = document.getElementById("rec-state-badge");
+const recBadgeText = document.getElementById("rec-state-text");
 
 const tabs = {
   report: document.getElementById("tab-report"),
@@ -39,13 +39,13 @@ function fmtClock(sec) {
 
 const recorder = createRecorderController({
   onTick: (sec, maxSec) => {
-    recBadge.textContent = `Recording (${fmtClock(sec)} / ${fmtClock(maxSec)})`;
+    if (recBadgeText) recBadgeText.textContent = `Recording · ${fmtClock(sec)} / ${fmtClock(maxSec)}`;
   },
   onMaxReached: () => {
     document.getElementById("btn-stop")?.click();
   },
   onStatus: (status) => {
-    if (status === "idle") recBadge.textContent = "Idle (00:00 / 00:25)";
+    if (status === "idle" && recBadgeText) recBadgeText.textContent = "Idle · 00:00 / 00:25";
   },
 });
 
@@ -119,7 +119,8 @@ function applyLanguageUi() {
   document.getElementById("btn-save-draft").textContent = copy.saveDraft;
   document.getElementById("btn-open-confirm").textContent = copy.reviewConfirm;
   document.getElementById("btn-submit-button").textContent = copy.confirmSubmit;
-  document.getElementById("btn-record").textContent = copy.record;
+  const recLbl = document.getElementById("btn-record-label");
+  if (recLbl) recLbl.textContent = copy.record;
   document.getElementById("btn-stop").textContent = copy.stop;
   document.getElementById("btn-cancel-rec").textContent = copy.cancel;
   reportView.renderSources();
