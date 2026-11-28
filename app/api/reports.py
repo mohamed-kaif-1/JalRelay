@@ -3,12 +3,16 @@
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
+from json import JSONDecodeError
 from typing import TypeVar
 
 from fastapi import APIRouter, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from starlette.concurrency import run_in_threadpool
 
-from app.api.errors import request_id_for
+from app.api.audio import request_media_type
+from app.api.errors import ApiError, body_validation, request_id_for
+from app.api.voice import speech, voice_submit
 from app.contract_requests import (
     ButtonSubmitRequest,
     ConfirmationRequest,
@@ -19,6 +23,7 @@ from app.contract_requests import (
 )
 from app.contracts import (
     Confirmation,
+    ErrorCode,
     Receipt,
     Report,
     ReportDetail,
@@ -94,16 +99,30 @@ def patch_report(
 
 
 @router.post("/reports/{id}/confirmation")
-def confirm_report(
+async def confirm_report(
     id: UUIDString, body: ConfirmationRequest, request: Request
 ) -> SuccessEnvelope[Confirmation]:
     request.state.request_id = body.request_id
+    data, actor = await run_in_threadpool(store_confirmation, id, body, request)
+    if request.app.state.voice_gateway is not None:
+        try:
+            with request.app.state.voice_limits.one_turn(actor):
+                reply = await speech(request, actor, data.summary)
+        except ApiError:
+            reply = data.summary.model_copy(update={"speech_status": "unavailable"})
+        data = data.model_copy(update={"summary": reply})
+    return SuccessEnvelope(data=data, request_id=body.request_id)
+
+
+def store_confirmation(
+    report_id: str, body: ConfirmationRequest, request: Request
+) -> tuple[Confirmation, SessionActor]:
     with request.app.state.database.transaction(write=True) as connection:
         actor = require_actor(connection, request, verify_csrf=True)
         data = confirmation.create_confirmation(
             connection,
             actor,
-            id,
+            report_id,
             body.expected_version,
             body.language,
             request.app.state.presenter,
@@ -111,26 +130,41 @@ def confirm_report(
             request_id=body.request_id,
             session_secret=request.cookies[SESSION_COOKIE],
         )
-    return SuccessEnvelope(data=data, request_id=body.request_id)
+    return data, actor
 
 
 @router.post("/reports/{id}/submit")
-def submit_report(
-    id: UUIDString, body: ButtonSubmitRequest, request: Request
-) -> SuccessEnvelope[Receipt]:
+async def submit_report(id: UUIDString, request: Request) -> SuccessEnvelope[Receipt]:
+    media_type = request_media_type(request)
+    if media_type == "multipart/form-data":
+        return await voice_submit(id, request)
+    if media_type != "application/json":
+        raise ApiError(ErrorCode.VALIDATION_ERROR, "Submit with JSON or a WAV recording.")
+    try:
+        raw = await request.json()
+    except (JSONDecodeError, UnicodeDecodeError) as error:
+        raise ApiError(ErrorCode.VALIDATION_ERROR, "Send valid JSON.") from error
+    try:
+        body = ButtonSubmitRequest.model_validate(raw)
+    except ValidationError as error:
+        raise body_validation(error, raw) from error
     request.state.request_id = body.request_id
+    data = await run_in_threadpool(store_button_submission, id, body, request)
+    return SuccessEnvelope(data=data, request_id=body.request_id)
+
+
+def store_button_submission(report_id: str, body: ButtonSubmitRequest, request: Request) -> Receipt:
     with request.app.state.database.transaction(write=True) as connection:
         actor = require_actor(connection, request, verify_csrf=True)
-        data = confirmation.submit_report(
+        return confirmation.submit_report(
             connection,
             actor,
-            id,
+            report_id,
             body.expected_version,
             body.token,
             body.request_id,
             datetime.now(request.app.state.timezone),
         )
-    return SuccessEnvelope(data=data, request_id=body.request_id)
 
 
 @router.post("/reports/{id}/review")

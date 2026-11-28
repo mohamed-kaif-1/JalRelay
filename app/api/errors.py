@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from starlette.exceptions import HTTPException
 
 from app.contracts import ERROR_STATUS, ErrorCode, ErrorDetail, ErrorEnvelope
@@ -49,6 +50,14 @@ def error_response(request: Request, error: ApiError, body: object = None) -> JS
     return JSONResponse(
         envelope.model_dump(mode="json"), status_code=ERROR_STATUS[error.detail.code]
     )
+
+
+def body_validation(error: ValidationError, body: object = None) -> RequestValidationError:
+    issues = [
+        {**issue, "loc": ("body", *issue["loc"])}
+        for issue in error.errors(include_input=False, include_url=False)
+    ]
+    return RequestValidationError(issues, body=body)
 
 
 async def api_error_handler(request: Request, error: ApiError) -> JSONResponse:
