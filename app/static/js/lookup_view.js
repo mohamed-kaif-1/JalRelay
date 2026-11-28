@@ -18,7 +18,7 @@ export function createLookupView(api, recorder) {
     clearChildren(sourceSelect);
     const anyOpt = document.createElement("option");
     anyOpt.value = "";
-    anyOpt.textContent = "Any water source";
+    anyOpt.textContent = UI_COPY[state.language]?.anySource || "Any water source";
     sourceSelect.appendChild(anyOpt);
     for (const src of state.sources) {
       const opt = document.createElement("option");

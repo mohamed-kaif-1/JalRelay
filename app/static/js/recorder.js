@@ -16,7 +16,7 @@ export function detectSupportedMime() {
   return "";
 }
 
-export function createRecorderController({ onTick, onMaxReached, onStatus }) {
+export function createRecorderController({ onTick, onMaxReached, onStatus, onAudioData }) {
   let stream = null;
   let recorder = null;
   let chunks = [];
@@ -24,12 +24,58 @@ export function createRecorderController({ onTick, onMaxReached, onStatus }) {
   let seconds = 0;
   let cancelled = false;
   let activeMime = "audio/webm";
+  let audioCtx = null;
+  let analyser = null;
+  let sourceNode = null;
+
+  function teardownAnalyser() {
+    try {
+      sourceNode?.disconnect();
+    } catch {
+      // Ignore disconnect errors during teardown
+    }
+    sourceNode = null;
+    analyser = null;
+    if (audioCtx) {
+      const ctxToClose = audioCtx;
+      audioCtx = null;
+      try {
+        if (typeof ctxToClose.close === "function") {
+          ctxToClose.close().catch(() => {});
+        }
+      } catch {
+        // Ignore AudioContext close errors
+      }
+    }
+    onAudioData?.(null);
+  }
+
+  function setupAnalyser(mediaStream) {
+    teardownAnalyser();
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx || !mediaStream) return;
+      audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+        audioCtx.resume().catch(() => {});
+      }
+      sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.8;
+      sourceNode.connect(analyser);
+      onAudioData?.(analyser);
+    } catch {
+      teardownAnalyser();
+    }
+  }
 
   function cleanupStream() {
     if (timerId) {
       window.clearInterval(timerId);
       timerId = null;
     }
+    teardownAnalyser();
     if (stream) {
       stream.getTracks().forEach((t) => t.stop());
       stream = null;
@@ -45,6 +91,7 @@ export function createRecorderController({ onTick, onMaxReached, onStatus }) {
     if (mime === null) throw new Error("MIC_UNSUPPORTED");
 
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    setupAnalyser(stream);
     chunks = [];
     cancelled = false;
     seconds = 0;
@@ -110,5 +157,9 @@ export function createRecorderController({ onTick, onMaxReached, onStatus }) {
     return Boolean(recorder && recorder.state === "recording");
   }
 
-  return { start, stop, cancel, isRecording };
+  function getAnalyser() {
+    return analyser;
+  }
+
+  return { start, stop, cancel, isRecording, getAnalyser };
 }

@@ -1,30 +1,36 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: graphite-cobalt · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: option-d-mineral-vermilion · v2.0.0 */
 
 :root {
   /* Surfaces */
-  --color-paper: #F5F6F8;
-  --color-paper-2: #EEF1F6;
+  --color-paper: #F4F3EF;
+  --color-paper-2: #EAE8E1;
   --color-surface: #FFFFFF;
-  --color-highlight: #EAF0FF;
-  --color-rule: #E2E6ED;
-  --color-field-border: #758195;
+  --color-highlight: #EEF2FF;
+  --color-rule: #D4D4D8;
+  --color-field-border: #18181B;
 
   /* Ink */
-  --color-ink: #18212F;
-  --color-ink-2: #2C374B;
-  --color-muted: #596579;
+  --color-ink: #18181B;
+  --color-ink-2: #3F3F46;
+  --color-muted: #52525B;
 
-  /* Cobalt blue primary actions & focus */
-  --color-accent: #2457E7;
-  --color-accent-hover: #1D47C4;
-  --color-accent-active: #183CA6;
-  --color-accent-soft: #EAF0FF;
+  /* Deep Indigo primary actions & focus */
+  --color-accent: #3730A3;
+  --color-accent-hover: #312E81;
+  --color-accent-active: #1E1B4B;
+  --color-accent-soft: #EEF2FF;
   --color-accent-ink: #FFFFFF;
-  --color-focus: #2457E7;
+  --color-focus: #3730A3;
 
-  /* Semantic status tokens (always paired with text and icons) */
-  --color-info: #1D4ED8;
-  --color-info-soft: #EAF0FF;
+  /* Signal Vermilion REC trigger */
+  --color-rec: #E11D48;
+  --color-rec-hover: #BE123C;
+  --color-rec-soft: #FFE4E6;
+  --color-rec-ink: #FFFFFF;
+
+  /* Semantic status tokens (>= 4.5:1 contrast) */
+  --color-info: #1E40AF;
+  --color-info-soft: #DBEAFE;
   --color-ok: #14532D;
   --color-ok-soft: #DCFCE7;
   --color-warn: #7C2D12;
@@ -53,15 +59,18 @@
   --text-md: 1rem;
   --text-lead: 1.125rem;
   --text-title: 1.25rem;
-  --text-section: 1.9375rem;
+  --text-section: 1.75rem;
   --text-wordmark: 1.1875rem;
 
-  /* Radii & elevation */
+  /* Tactile borders, radii & shadows */
   --radius-input: 8px;
   --radius-card: 12px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: 0 1px 2px rgba(24, 33, 47, 0.05), 0 1px 3px rgba(24, 33, 47, 0.04);
+  --border-crisp: 1.5px solid #18181B;
+  --border-dock: 2px solid #18181B;
+  --shadow-tactile: 2px 2px 0 #18181B;
+  --shadow-dock: 3px 3px 0 #18181B;
 
   /* Motion */
   --dur-micro: 120ms;

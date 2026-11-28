@@ -1,4 +1,5 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: graphite-cobalt · v2.0.0 */
+/* JalRelay Option D: Base reset, typography, and accessibility primitives */
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -38,6 +39,10 @@ h1, h2, h3 {
   min-width: 0;
 }
 
+h1 {
+  font-weight: 700;
+}
+
 p {
   margin: 0;
   max-width: 68ch;
@@ -68,6 +73,7 @@ p {
   padding: var(--space-xs) var(--space-md);
   background-color: var(--color-accent);
   color: var(--color-accent-ink);
+  border: var(--border-crisp);
   border-radius: var(--radius-input);
   text-decoration: none;
   font-weight: 600;

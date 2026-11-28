@@ -39,13 +39,13 @@ function fmtClock(sec) {
 
 const recorder = createRecorderController({
   onTick: (sec, maxSec) => {
-    if (recBadgeText) recBadgeText.textContent = `Recording · ${fmtClock(sec)} / ${fmtClock(maxSec)}`;
+    if (recBadgeText) recBadgeText.textContent = `${fmtClock(sec)} / ${fmtClock(maxSec)}`;
   },
   onMaxReached: () => {
     document.getElementById("btn-stop")?.click();
   },
   onStatus: (status) => {
-    if (status === "idle" && recBadgeText) recBadgeText.textContent = "Idle · 00:00 / 00:25";
+    if (status === "idle" && recBadgeText) recBadgeText.textContent = "00:00 / 00:25";
   },
 });
 
@@ -110,6 +110,11 @@ function applyLanguageUi() {
   const lang = state.language;
   document.documentElement.lang = lang === "ta" ? "ta" : "en";
   const copy = UI_COPY[lang] || UI_COPY.en;
+  if (copy.tabs) {
+    if (tabs.report) tabs.report.textContent = copy.tabs.report;
+    if (tabs.lookup) tabs.lookup.textContent = copy.tabs.lookup;
+    if (tabs.review) tabs.review.textContent = copy.tabs.review;
+  }
   document.getElementById("heading-report").textContent = copy.reportTitle;
   document.getElementById("heading-lookup").textContent = copy.lookupTitle;
   document.getElementById("heading-review").textContent = copy.reviewTitle;
@@ -119,14 +124,26 @@ function applyLanguageUi() {
   document.getElementById("btn-save-draft").textContent = copy.saveDraft;
   document.getElementById("btn-open-confirm").textContent = copy.reviewConfirm;
   document.getElementById("btn-submit-button").textContent = copy.confirmSubmit;
+  const btnRec = document.getElementById("btn-record");
+  if (btnRec) btnRec.setAttribute("aria-label", copy.record);
   const recLbl = document.getElementById("btn-record-label");
-  if (recLbl) recLbl.textContent = copy.record;
+  if (recLbl) recLbl.textContent = copy.recordShort || copy.record;
   document.getElementById("btn-stop").textContent = copy.stop;
   document.getElementById("btn-cancel-rec").textContent = copy.cancel;
+  const chips = document.querySelectorAll("#voice-prompt-chips .prompt-chip");
+  chips.forEach((chip, idx) => {
+    if (copy.promptChips?.[idx]) chip.textContent = copy.promptChips[idx];
+  });
+  const segBtns = document.querySelectorAll("#appearance-segmented .seg-btn");
+  segBtns.forEach((btn) => {
+    const val = btn.dataset.value;
+    if (val && copy.appearances?.[val]) btn.textContent = copy.appearances[val];
+  });
   reportView.renderSources();
   reportView.renderCurrentReport();
   lookupView.renderSources();
   reviewView.renderQueue();
+  reviewView.renderDetail();
 }
 
 async function bootstrap() {
