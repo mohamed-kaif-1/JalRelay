@@ -1,0 +1,58 @@
+{
+  "draft_updated": {
+    "display": "Updated draft for sample {sample_id} at {source_name}.",
+    "speech": "Updated draft for sample {sample_id} at {source_name}."
+  },
+  "missing_fields": {
+    "display": "Still needed before confirmation: {missing_list}.",
+    "speech": "Still needed before confirmation: {missing_list}."
+  },
+  "clarify_source": {
+    "display": "Multiple water sources match. Choose one: {candidates_list}.",
+    "speech": "Multiple water sources match. Choose one: {candidates_list}."
+  },
+  "clarify_period": {
+    "display": "Please clarify morning (AM) or evening (PM) for {field_label}.",
+    "speech": "Please clarify morning or evening for {field_label}."
+  },
+  "corrected": {
+    "display": "Updated {field_label} for sample {sample_id} to {new_value}.",
+    "speech": "Updated {field_label} for sample {sample_id} to {new_value}."
+  },
+  "confirmation_summary": {
+    "display": "Confirm sample {sample_id} at {source_name}: H2S vial observation, collected {collected_at}, observed {observed_at}, appearance {appearance}. Say 'yes submit' or press Confirm & Submit.",
+    "speech": "Confirm sample {sample_id} at {source_name}, H2S vial observation, collected {collected_at}, observed {observed_at}, appearance {appearance}. Say yes submit or press Confirm and Submit."
+  },
+  "submitted": {
+    "display": "Report {report_id} (sample {sample_id}, round {submission_round}) is submitted to the coordinator queue.",
+    "speech": "Report {report_id}, sample {sample_id}, round {submission_round}, is submitted to the coordinator queue."
+  },
+  "accepted": {
+    "display": "Report {report_id} (sample {sample_id}) was accepted for review by {actor_name} at {occurred_at}.",
+    "speech": "Report {report_id}, sample {sample_id}, was accepted for review by {actor_name} at {occurred_at}."
+  },
+  "needs_information": {
+    "display": "Report {report_id} (sample {sample_id}) needs information: {reason}",
+    "speech": "Report {report_id}, sample {sample_id}, needs information: {reason}"
+  },
+  "lookup_none": {
+    "display": "No matching report found for {query}.",
+    "speech": "No matching report found for {query}."
+  },
+  "lookup_one": {
+    "display": "Sample {sample_id} (report {report_id}) is {state}, updated {updated_at} by {actor_name}.",
+    "speech": "Sample {sample_id}, report {report_id}, is {state}, updated {updated_at} by {actor_name}."
+  },
+  "lookup_multiple": {
+    "display": "Found {count} matching reports for {query}. Select one to inspect details.",
+    "speech": "Found {count} matching reports for {query}. Select one to inspect details."
+  },
+  "no_update": {
+    "display": "Report {report_id} (sample {sample_id}) is still {state} with no newer coordinator update.",
+    "speech": "Report {report_id}, sample {sample_id}, is still {state} with no newer coordinator update."
+  },
+  "error_generic": {
+    "display": "Action could not complete: {reason}",
+    "speech": "Action could not complete: {reason}"
+  }
+}

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JalRelay: Field Water Handoff</title>
+  <meta name="description" content="JalRelay voice-first water test observation and coordinator handoff tracker." />
+  <link rel="stylesheet" href="/static/css/fonts.css" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/layout.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to workspace</a>
+  <header class="topbar">
+    <div class="app-container topbar-inner">
+      <div class="topbar-left">
+        <div class="brand-group">
+          <a class="wordmark" href="#main-workspace">
+            <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5C7.8 8 5.5 11.4 5.5 14.7a6.5 6.5 0 0 0 13 0C18.5 11.4 16.2 8 12 2.5Z" fill="#E14B32" fill-opacity="0.14" stroke="#E14B32" stroke-width="2" />
+              <path d="M9.4 15.4a3 3 0 0 0 3.2 2.6" stroke="#2A3B8F" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>JalRelay</span>
+          </a>
+          <span id="env-badge" class="badge badge--mock">Synthetic Demo</span>
+        </div>
+        <nav class="nav-tabs" role="tablist" aria-label="Workspace views">
+          <button id="tab-report" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="view-report">Report</button>
+          <button id="tab-lookup" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-lookup">Lookup</button>
+          <button id="tab-review" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-review">Review</button>
+        </nav>
+      </div>
+      <div class="topbar-controls">
+        <div class="inline-control">
+          <label id="lbl-actor-select" for="actor-select">Actor</label>
+          <select id="actor-select" class="select"></select>
+        </div>
+        <div class="inline-control">
+          <label id="lbl-lang-select" for="lang-select">Language</label>
+          <select id="lang-select" class="select">
+            <option value="en">English</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="tanglish">Tanglish</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-workspace" class="app-container main-area">
+    <div id="live-status" class="sr-only" aria-live="polite"></div>
+    <div id="live-alert" class="sr-only" aria-live="assertive"></div>
+    <div id="global-banner" class="banner banner--warn" hidden></div>
+
+    <section id="view-report" aria-labelledby="heading-report">
+      <div class="view-toolbar">
+        <div class="stack-sm">
+          <h1 id="heading-report" class="section-title">Record observation</h1>
+          <p id="refresh-disclosure" class="muted-note">Saved draft fields persist on the server; unsaved audio is lost on refresh.</p>
+        </div>
+        <div class="action-row">
+          <div class="inline-control">
+            <label id="lbl-draft-select" for="draft-select">Active draft</label>
+            <select id="draft-select" class="select"></select>
+          </div>
+          <button id="btn-new-report" type="button" class="btn btn--secondary">New draft</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="panel voice-deck stack-md" aria-labelledby="heading-voice">
+          <div class="voice-deck-head stack-sm">
+            <h2 id="heading-voice" class="panel-title">Voice Deck</h2>
+            <p id="voice-capability-msg" class="muted-note">Speak up to 25 seconds in Tamil, English, or Tanglish.</p>
+          </div>
+
+          <div class="voice-dock">
+            <button id="btn-record" type="button" class="btn btn--primary btn-rec-circle" aria-label="Start recording">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <path d="M12 17v5M8 22h8" />
+              </svg>
+              <span id="btn-record-label">REC</span>
+            </button>
+            <canvas id="voice-waveform" class="waveform-canvas" aria-hidden="true"></canvas>
+            <span id="rec-state-badge" class="rec-timer badge tabular">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span id="rec-state-text">00:00 / 00:25</span>
+            </span>
+          </div>
+
+          <div id="rec-active-actions" class="action-row" hidden>
+            <button id="btn-stop" type="button" class="btn btn--secondary" disabled hidden>Stop</button>
+            <button id="btn-cancel-rec" type="button" class="btn btn--subtle" disabled hidden>Cancel</button>
+          </div>
+
+          <div id="voice-prompt-chips" class="prompt-chips" aria-label="Example phrases">
+            <span class="prompt-chip">Sample 0072 from school tap</span>
+            <span class="prompt-chip">Collected today at 8:30 AM</span>
+            <span class="prompt-chip">Vial blackened after 24h</span>
+          </div>
+
+          <div id="voice-error-banner" class="banner banner--error" hidden></div>
+
+          <div id="clarification-box" class="well well--highlight stack-sm" hidden>
+            <h3 id="heading-clarify" class="panel-title">Clarification needed</h3>
+            <p id="clarify-message"></p>
+            <div id="clarify-options" class="action-row"></div>
+          </div>
+
+          <div id="voice-turn-result" class="well stack-sm" hidden>
+            <h3 id="heading-transcript" class="panel-title">Latest transcript and reply</h3>
+            <div class="turn-pair">
+              <p id="transcript-text" class="muted-note"></p>
+              <p id="reply-display-text"></p>
+            </div>
+            <audio id="reply-audio" controls hidden></audio>
+            <p id="reply-audio-fallback" class="muted-note" hidden></p>
+          </div>
+        </section>
+
+        <div class="stack-md">
+          <section class="panel stack-md" aria-labelledby="heading-fields">
+            <div class="meta-strip">
+              <div class="stack-sm">
+                <h2 id="heading-fields" class="panel-title">Observation Receipt</h2>
+                <span id="report-sample-hero" class="sample-hero tabular">Sample —</span>
+              </div>
+              <div class="meta-strip-right">
+                <div id="completeness-bar" class="completeness-bar" aria-label="Field completeness">
+                  <span class="completeness-seg"></span>
+                  <span class="completeness-seg"></span>
+                  <span class="completeness-seg"></span>
+                  <span class="completeness-seg"></span>
+                  <span class="completeness-seg"></span>
+                  <span id="completeness-label" class="muted-note tabular">0/5</span>
+                </div>
+                <span id="report-state-badge" class="badge badge--draft">Draft</span>
+              </div>
+            </div>
+
+            <div id="coordinator-request-banner" class="banner banner--warn" hidden></div>
+            <div id="conflict-banner" class="banner banner--warn" hidden>
+              <span id="conflict-message"></span>
+              <button id="btn-reload-report" type="button" class="btn btn--secondary">Reload latest</button>
+            </div>
+            <div id="missing-summary" class="muted-note"></div>
+
+            <form id="report-form" class="stack-md" novalidate>
+              <fieldset class="form-section">
+                <legend class="group-title">Sample details</legend>
+                <div class="field">
+                  <label for="field-source">Water source <span class="req-tag">(required)</span></label>
+                  <select id="field-source" class="select" required aria-required="true" aria-describedby="err-source"></select>
+                  <div id="err-source" class="field-msg"></div>
+                </div>
+                <div class="row-2col">
+                  <div class="field">
+                    <label for="field-sample-id">Sample ID <span class="req-tag">(required)</span></label>
+                    <input id="field-sample-id" class="input tabular" type="text" maxlength="40" placeholder="0072" required aria-required="true" aria-describedby="err-sample-id" />
+                    <div id="err-sample-id" class="field-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label for="field-test-type">Test type</label>
+                    <input id="field-test-type" class="input" type="text" value="H2S vial observation" readonly />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend class="group-title">Collection &amp; observation times</legend>
+                <div class="row-2col">
+                  <div class="field">
+                    <label for="field-collected-date">Collection date (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-collected-date" class="input tabular" type="date" required aria-required="true" aria-describedby="err-collected" />
+                  </div>
+                  <div class="field">
+                    <label for="field-collected-time">Collection time (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-collected-time" class="input tabular" type="time" required aria-required="true" aria-describedby="err-collected" />
+                  </div>
+                </div>
+                <div id="err-collected" class="field-msg"></div>
+                <div class="row-2col">
+                  <div class="field">
+                    <label for="field-observed-date">Observation date (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-observed-date" class="input tabular" type="date" required aria-required="true" aria-describedby="err-observed" />
+                  </div>
+                  <div class="field">
+                    <label for="field-observed-time">Observation time (IST) <span class="req-tag">(required)</span></label>
+                    <input id="field-observed-time" class="input tabular" type="time" required aria-required="true" aria-describedby="err-observed" />
+                  </div>
+                </div>
+                <div id="err-observed" class="field-msg"></div>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend class="group-title">Appearance</legend>
+                <div class="field">
+                  <label for="field-appearance">Vial appearance <span class="req-tag">(required)</span></label>
+                  <div id="appearance-segmented" class="segmented-group" role="group" aria-label="Quick-pick vial appearance">
+                    <button type="button" class="seg-btn" data-value="blackened" aria-pressed="false">Blackened</button>
+                    <button type="button" class="seg-btn" data-value="unchanged" aria-pressed="false">Unchanged</button>
+                    <button type="button" class="seg-btn" data-value="unclear" aria-pressed="false">Unclear</button>
+                  </div>
+                  <select id="field-appearance" class="select" required aria-required="true" aria-describedby="err-appearance">
+                    <option value="">Select observation</option>
+                    <option value="blackened">Blackened</option>
+                    <option value="unchanged">Unchanged</option>
+                    <option value="unclear">Unclear</option>
+                  </select>
+                  <div id="err-appearance" class="field-msg"></div>
+                </div>
+              </fieldset>
+
+              <div class="action-row">
+                <button id="btn-save-draft" type="submit" class="btn btn--primary">Save draft</button>
+                <button id="btn-open-confirm" type="button" class="btn btn--secondary" disabled>Review and confirm</button>
+              </div>
+            </form>
+
+            <div id="receipt-banner" class="banner banner--ok" hidden></div>
+            <details class="tech-details">
+              <summary id="summary-tech-details">Technical details</summary>
+              <p id="report-meta-text" class="muted-note tabular"></p>
+            </details>
+          </section>
+
+          <section id="confirm-panel" class="panel stack-md" aria-labelledby="heading-confirm" tabindex="-1" hidden>
+            <h2 id="heading-confirm" class="panel-title">Confirm current report</h2>
+            <dl id="confirm-summary-dl" class="summary-dl"></dl>
+            <p id="confirm-summary-text" class="well"></p>
+            <details class="tech-details">
+              <summary>Technical details</summary>
+              <p id="confirm-tech-text" class="muted-note tabular"></p>
+            </details>
+            <audio id="confirm-audio" controls hidden></audio>
+            <p id="confirm-phrases-note" class="muted-note"></p>
+            <div id="submit-error-banner" class="banner banner--error" hidden>
+              <span id="submit-error-text"></span>
+              <button id="btn-retry-submit" type="button" class="btn btn--secondary">Retry same request</button>
+            </div>
+            <div class="action-row">
+              <button id="btn-submit-button" type="button" class="btn btn--primary">Confirm and submit</button>
+              <button id="btn-voice-confirm" type="button" class="btn btn--secondary">Voice confirm</button>
+              <button id="btn-voice-confirm-stop" type="button" class="btn btn--primary" hidden>Stop and submit</button>
+              <button id="btn-cancel-confirm" type="button" class="btn btn--subtle">Back to edit</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-lookup" aria-labelledby="heading-lookup" hidden>
+      <div class="view-toolbar">
+        <div class="stack-sm">
+          <h1 id="heading-lookup" class="section-title">Status lookup</h1>
+          <p class="muted-note">Check recorded handoff state using sample ID, report ID, or voice query.</p>
+        </div>
+      </div>
+      <div class="workspace-grid">
+        <section class="panel stack-md" aria-labelledby="heading-lookup-form">
+          <h2 id="heading-lookup-form" class="panel-title">Search recorded reports</h2>
+          <form id="lookup-form" class="stack-md" novalidate>
+            <div class="field">
+              <label for="lookup-sample-id">Sample ID</label>
+              <input id="lookup-sample-id" class="input tabular" type="text" placeholder="0072" />
+            </div>
+            <div class="field">
+              <label for="lookup-report-id">Report ID</label>
+              <input id="lookup-report-id" class="input tabular" type="text" placeholder="rep-0072-submitted" />
+            </div>
+            <div class="row-2col">
+              <div class="field">
+                <label for="lookup-source">Source (optional)</label>
+                <select id="lookup-source" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="lookup-date">Collected date (optional)</label>
+                <input id="lookup-date" class="input tabular" type="date" />
+              </div>
+            </div>
+            <div id="lookup-error" class="field-msg field-msg--error"></div>
+            <div class="action-row">
+              <button id="btn-lookup" type="submit" class="btn btn--primary">Check status</button>
+              <button id="btn-lookup-voice" type="button" class="btn btn--secondary">Voice status query</button>
+              <button id="btn-lookup-stop" type="button" class="btn btn--primary" hidden>Stop query</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel stack-md" aria-labelledby="heading-lookup-results">
+          <h2 id="heading-lookup-results" class="panel-title">Recorded status</h2>
+          <p id="lookup-reply-text" class="well">Enter a sample ID or report ID to inspect its recorded state.</p>
+          <div id="lookup-matches" class="stack-sm"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-review" aria-labelledby="heading-review" hidden>
+      <div class="view-toolbar">
+        <div class="stack-sm">
+          <h1 id="heading-review" class="section-title">Coordinator review queue</h1>
+          <p class="muted-note">Accept responsibility for review or request missing information with an explicit reason.</p>
+        </div>
+      </div>
+      <div id="review-role-gate" class="banner banner--warn" hidden>
+        <span>Switch Sample actor to Coordinator in the top bar to review submitted reports.</span>
+      </div>
+      <div id="review-grid" class="workspace-grid">
+        <section class="panel stack-sm" aria-labelledby="heading-queue">
+          <h2 id="heading-queue" class="panel-title">Workspace reports</h2>
+          <ul id="review-list" class="queue-list"></ul>
+        </section>
+        <section class="panel stack-md" aria-labelledby="heading-review-detail">
+          <h2 id="heading-review-detail" class="panel-title">Report details and history</h2>
+          <div id="review-empty" class="well">Select a report from the queue to inspect its fields and history.</div>
+          <div id="review-detail" class="stack-md" hidden>
+            <dl id="review-dl" class="summary-dl"></dl>
+            <details class="tech-details">
+              <summary>Technical details</summary>
+              <p id="review-tech-text" class="muted-note tabular"></p>
+            </details>
+            <div class="field">
+              <label for="review-reason">Reason (required for Request information)</label>
+              <textarea id="review-reason" class="textarea" aria-describedby="review-reason-error"></textarea>
+              <div id="review-reason-error" class="field-msg field-msg--error"></div>
+            </div>
+            <div class="action-row">
+              <button id="btn-accept-report" type="button" class="btn btn--primary" disabled>Accept for review</button>
+              <button id="btn-request-info" type="button" class="btn btn--secondary" disabled>Request information</button>
+            </div>
+            <div id="review-status-banner" class="banner" hidden></div>
+            <div class="stack-sm">
+              <h3 class="panel-title">Event history</h3>
+              <ol id="review-events" class="timeline"></ol>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-container">
+      <span>JalRelay prototype: synthetic sample actors, sources, and observations only. Not for clinical or regulatory water certification.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

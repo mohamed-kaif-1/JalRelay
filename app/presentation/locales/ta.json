@@ -1,0 +1,58 @@
+{
+  "draft_updated": {
+    "display": "{source_name} இடத்தில் sample {sample_id} வரைவு புதுப்பிக்கப்பட்டது.",
+    "speech": "{source_name} இடத்தில் sample {sample_id} வரைவு புதுப்பிக்கப்பட்டது."
+  },
+  "missing_fields": {
+    "display": "உறுதிப்படுத்தும் முன் தேவைப்படும் விவரங்கள்: {missing_list}.",
+    "speech": "உறுதிப்படுத்தும் முன் தேவைப்படும் விவரங்கள்: {missing_list}."
+  },
+  "clarify_source": {
+    "display": "ஒன்றுக்கு மேற்பட்ட குடிநீர் இடங்கள் பொருந்துகின்றன. ஒன்றைத் தேர்ந்தெடுக்கவும்: {candidates_list}.",
+    "speech": "ஒன்றுக்கு மேற்பட்ட குடிநீர் இடங்கள் பொருந்துகின்றன. ஒன்றைத் தேர்ந்தெடுக்கவும்: {candidates_list}."
+  },
+  "clarify_period": {
+    "display": "{field_label} நேரத்திற்கு காலை அல்லது மாலை என்பதைத் தெளிவுபடுத்தவும்.",
+    "speech": "{field_label} நேரத்திற்கு காலை அல்லது மாலை என்பதைத் தெளிவுபடுத்தவும்."
+  },
+  "corrected": {
+    "display": "Sample {sample_id} இன் {field_label} மதிப்பு {new_value} என மாற்றப்பட்டது.",
+    "speech": "Sample {sample_id} இன் {field_label} மதிப்பு {new_value} என மாற்றப்பட்டது."
+  },
+  "confirmation_summary": {
+    "display": "உறுதிப்படுத்தவும் — {source_name}, sample {sample_id}, H2S சோதனை, எடுத்த நேரம் {collected_at}, பார்த்த நேரம் {observed_at}, தோற்றம் {appearance}. 'ஆம் சமர்ப்பிக்கவும்' எனக் கூறவும் அல்லது சமர்ப்பிக்க அழுத்தவும்.",
+    "speech": "உறுதிப்படுத்தவும். {source_name}, sample {sample_id}, H2S சோதனை, எடுத்த நேரம் {collected_at}, பார்த்த நேரம் {observed_at}, தோற்றம் {appearance}. ஆம் சமர்ப்பிக்கவும் எனக் கூறவும் அல்லது சமர்ப்பிக்க அழுத்தவும்."
+  },
+  "submitted": {
+    "display": "அறிக்கை {report_id} (sample {sample_id}, சுற்று {submission_round}) ஒருங்கிணைப்பாளர் மதிப்பாய்வுக்குச் சமர்ப்பிக்கப்பட்டது.",
+    "speech": "அறிக்கை {report_id}, sample {sample_id}, சுற்று {submission_round}, ஒருங்கிணைப்பாளர் மதிப்பாய்வுக்குச் சமர்ப்பிக்கப்பட்டது."
+  },
+  "accepted": {
+    "display": "அறிக்கை {report_id} (sample {sample_id}) {occurred_at} அன்று {actor_name} அவர்களால் மதிப்பாய்வுக்கு ஏற்றுக்கொள்ளப்பட்டது.",
+    "speech": "அறிக்கை {report_id}, sample {sample_id}, {occurred_at} அன்று {actor_name} அவர்களால் மதிப்பாய்வுக்கு ஏற்றுக்கொள்ளப்பட்டது."
+  },
+  "needs_information": {
+    "display": "அறிக்கை {report_id} (sample {sample_id}) கூடுதல் விவரம் தேவை: {reason}",
+    "speech": "அறிக்கை {report_id}, sample {sample_id}, கூடுதல் விவரம் தேவை: {reason}"
+  },
+  "lookup_none": {
+    "display": "{query} க்கான பதிவு எதுவும் இல்லை.",
+    "speech": "{query} க்கான பதிவு எதுவும் இல்லை."
+  },
+  "lookup_one": {
+    "display": "Sample {sample_id} (அறிக்கை {report_id}) தற்போதைய நிலை: {state}. புதுப்பித்தவர் {actor_name}, நேரம் {updated_at}.",
+    "speech": "Sample {sample_id}, அறிக்கை {report_id}, தற்போதைய நிலை: {state}. புதுப்பித்தவர் {actor_name}, நேரம் {updated_at}."
+  },
+  "lookup_multiple": {
+    "display": "{query} க்கு {count} அறிக்கைகள் கிடைத்தன. விவரங்களைப் பார்க்க ஒன்றைத் தேர்ந்தெடுக்கவும்.",
+    "speech": "{query} க்கு {count} அறிக்கைகள் கிடைத்தன. விவரங்களைப் பார்க்க ஒன்றைத் தேர்ந்தெடுக்கவும்."
+  },
+  "no_update": {
+    "display": "அறிக்கை {report_id} (sample {sample_id}) இன்னும் {state} நிலையிலேயே உள்ளது.",
+    "speech": "அறிக்கை {report_id}, sample {sample_id}, இன்னும் {state} நிலையிலேயே உள்ளது."
+  },
+  "error_generic": {
+    "display": "செயலை முடிக்க முடியவில்லை: {reason}",
+    "speech": "செயலை முடிக்க முடியவில்லை: {reason}"
+  }
+}

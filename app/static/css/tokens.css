@@ -1,0 +1,86 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: option-d-mineral-vermilion · v2.0.0 */
+
+:root {
+  /* Surfaces */
+  --color-paper: #F4F3EF;
+  --color-paper-2: #EAE8E1;
+  --color-surface: #FFFFFF;
+  --color-highlight: #EEF2FF;
+  --color-rule: #D4D4D8;
+  --color-field-border: #18181B;
+
+  /* Ink */
+  --color-ink: #18181B;
+  --color-ink-2: #3F3F46;
+  --color-muted: #52525B;
+
+  /* Deep Indigo primary actions & focus */
+  --color-accent: #3730A3;
+  --color-accent-hover: #312E81;
+  --color-accent-active: #1E1B4B;
+  --color-accent-soft: #EEF2FF;
+  --color-accent-ink: #FFFFFF;
+  --color-focus: #3730A3;
+
+  /* Signal Vermilion REC trigger */
+  --color-rec: #E11D48;
+  --color-rec-hover: #BE123C;
+  --color-rec-soft: #FFE4E6;
+  --color-rec-ink: #FFFFFF;
+
+  /* Semantic status tokens (>= 4.5:1 contrast) */
+  --color-info: #1E40AF;
+  --color-info-soft: #DBEAFE;
+  --color-ok: #14532D;
+  --color-ok-soft: #DCFCE7;
+  --color-warn: #7C2D12;
+  --color-warn-soft: #FEF3C7;
+  --color-error: #991B1B;
+  --color-error-soft: #FEE2E2;
+
+  /* Typography */
+  --font-display: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* Type scale */
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.25rem;
+  --text-section: 1.75rem;
+  --text-wordmark: 1.1875rem;
+
+  /* Tactile borders, radii & shadows */
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --border-crisp: 1.5px solid #18181B;
+  --border-dock: 2px solid #18181B;
+  --shadow-tactile: 2px 2px 0 #18181B;
+  --shadow-dock: 3px 3px 0 #18181B;
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-max: 1280px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-modal: 400;
+}

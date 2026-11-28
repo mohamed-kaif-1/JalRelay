@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "status": "PRE_BASELINE_SYNTHETIC_DRAFT",
+    "journeys_required": 6,
+    "corrections_required": 10
+  },
+  "journeys": [
+    {
+      "journey_id": "J-EN-01",
+      "language": "en",
+      "speaker_id": "spk_a",
+      "scenario": "Ambiguous school tap -> clarify entrance tap -> correct 0027 to 0072 -> voice confirm -> coordinator accept -> lookup",
+      "steps": [
+        "Voice turn: School tap sample 0027 collected yesterday 7 am, observed today 8:30 am, blackened.",
+        "Expect clarification prompt for school kitchen vs school entrance tap.",
+        "Voice turn: School entrance tap.",
+        "Voice turn: Change sample number to 0072.",
+        "Request confirmation -> verify full summary displays 0072 -> voice submit 'yes submit'.",
+        "Switch actor to coordinator -> accept report -> switch back to volunteer -> voice lookup 'What happened to sample 0072?'."
+      ]
+    },
+    {
+      "journey_id": "J-EN-02",
+      "language": "en",
+      "speaker_id": "spk_b",
+      "scenario": "Missing observation time + ambiguous period -> clarify -> coordinator requests info -> volunteer corrects & resubmits -> lookup",
+      "steps": [
+        "Voice turn: Temple road borewell sample 0019 collected yesterday at 6, appearance unchanged.",
+        "Expect prompt for morning/evening on collection and missing observation time.",
+        "Voice turn: Collected 6 am, observed today 7:45 am.",
+        "Confirm and submit (round 1). Switch to coordinator -> request_information with reason 'Verify vial appearance under daylight'.",
+        "Switch to volunteer -> voice correction 'Change appearance to unclear' -> re-confirm -> submit (round 2, same report_id) -> lookup."
+      ]
+    },
+    {
+      "journey_id": "J-TA-01",
+      "language": "ta",
+      "speaker_id": "spk_a",
+      "scenario": "Tamil ambiguous school tap + sample 0027->0072 + exact Tamil voice submit -> coordinator accept -> Tamil lookup",
+      "steps": [
+        "Voice turn: பள்ளிக்கூட குழாய் sample 0027, நேற்று காலை 7 மணி, இன்று காலை 8:30 மணி, கருப்பு நிறம்.",
+        "Voice turn: பள்ளி சமையலறை குழாய்.",
+        "Voice turn: Sample எண்ணை 0072 என மாற்றுங்கள்.",
+        "Request confirmation -> voice submit 'ஆம் சமர்ப்பிக்கவும்' -> coordinator accept -> voice lookup 'Sample 0072 நிலை என்ன?'."
+      ]
+    },
+    {
+      "journey_id": "J-TA-02",
+      "language": "ta",
+      "speaker_id": "spk_b",
+      "scenario": "Tamil explicit unclear appearance + correction of observation date -> button confirm -> coordinator request info -> resubmit",
+      "steps": [
+        "Voice turn: கிழக்கு தெரு மேல்நிலை தொட்டி sample 0112, நேற்று மாலை 5:15, இன்று காலை 8:00, தெளிவாக தெரியவில்லை.",
+        "Voice turn: பார்த்த நேரம் இன்று காலை 9:15 என மாற்றுங்கள்.",
+        "Confirm via button -> coordinator requests info ('Sample label blur') -> volunteer updates sample_id to 0112-B -> re-confirm -> submit round 2."
+      ]
+    },
+    {
+      "journey_id": "J-TG-01",
+      "language": "tanglish",
+      "speaker_id": "spk_a",
+      "scenario": "Canonical Tanglish PRD flow: school tap ambiguity + 27->0072 correction + Tanglish voice submit + coordinator accept + lookup",
+      "steps": [
+        "Voice turn: Nethu morning 7 ku school tap-la sample eduthen. Sample number 0027. Innaiku morning 8:30 ku vial black aayirukku.",
+        "Voice turn: School entrance tap.",
+        "Voice turn: Sample number 0072-nu mathunga.",
+        "Request confirmation -> voice submit 'aama submit pannu' -> coordinator accept -> voice lookup 'Sample 0072 status enna aachu?'."
+      ]
+    },
+    {
+      "journey_id": "J-TG-02",
+      "language": "tanglish",
+      "speaker_id": "spk_b",
+      "scenario": "Tanglish ambiguous time + rejection of affirmative+correction on submit -> separate correction -> confirm -> lookup",
+      "steps": [
+        "Voice turn: Panchayat open well sample 0064, nethu 7 ku eduthen, innaiku 8 ku unchanged.",
+        "Voice turn: Morning 7 am collected, morning 8 am observed.",
+        "Request confirmation -> voice submit 'aama submit pannu aana sample 0065-nu mathu' -> MUST FAIL CLOSED (409/422, draft preserved).",
+        "Voice turn: Sample number 0065-nu mathunga -> request new confirmation -> submit -> lookup."
+      ]
+    }
+  ],
+  "corrections": [
+    {"id": "CORR-01", "language": "en", "target": "sample_id", "from": "0027", "to": "0072", "utterance": "Change the sample number to 0072."},
+    {"id": "CORR-02", "language": "en", "target": "source_id", "from": "school_kitchen_tap", "to": "school_entrance_tap", "utterance": "Switch the source to school entrance tap."},
+    {"id": "CORR-03", "language": "en", "target": "appearance", "from": "unchanged", "to": "blackened", "utterance": "Actually the vial is blackened, not unchanged."},
+    {"id": "CORR-04", "language": "en", "target": "observed_at", "from": "today 08:00", "to": "today 09:30", "utterance": "Update observation time to today 9:30 am."},
+    {"id": "CORR-05", "language": "ta", "target": "sample_id", "from": "0027", "to": "0072", "utterance": "Sample எண்ணை 0072 என மாற்றுங்கள்."},
+    {"id": "CORR-06", "language": "ta", "target": "appearance", "from": "blackened", "to": "unclear", "utterance": "நிறம் தெளிவாக தெரியவில்லை என மாற்றுங்கள்."},
+    {"id": "CORR-07", "language": "ta", "target": "collected_at", "from": "yesterday 07:00 am", "to": "yesterday 06:30 pm", "utterance": "எடுத்த நேரம் நேற்று மாலை 6:30 என மாற்றுங்கள்."},
+    {"id": "CORR-08", "language": "tanglish", "target": "sample_id", "from": "0027", "to": "0072", "utterance": "Sample number 0072-nu mathunga."},
+    {"id": "CORR-09", "language": "tanglish", "target": "observed_at", "from": "today 08:00 am", "to": "today 10:15 am", "utterance": "Observation time innaiku morning 10:15 ku mathunga."},
+    {"id": "CORR-10", "language": "tanglish", "target": "appearance", "from": "unchanged", "to": "unclear", "utterance": "Color clear-a theriyala, unclear-nu podunga."}
+  ]
+}
