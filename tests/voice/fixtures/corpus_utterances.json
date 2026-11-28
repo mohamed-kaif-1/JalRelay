@@ -1,0 +1,386 @@
+{
+  "metadata": {
+    "status": "PRE_BASELINE_SYNTHETIC_DRAFT",
+    "note": "Provisional synthetic source labels pending D1-0 seeded source IDs.",
+    "target_threshold_per_style": "9/10 completely correct critical-field extractions",
+    "speaker_profiles": ["spk_a", "spk_b"]
+  },
+  "utterances": [
+    {
+      "case_id": "EN-01",
+      "language": "en",
+      "speaker_id": "spk_a",
+      "utterance": "Log H2S vial sample 0072 from Panchayat Open Well, collected yesterday at 7 am, observed today at 8 am, blackened.",
+      "expected": {
+        "intent": "update",
+        "source_match": "panchayat_open_well",
+        "sample_id": "0072",
+        "appearance": "blackened",
+        "collected_at": {"relative_day": "yesterday", "hour": 7, "minute": 0, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 8, "minute": 0, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "EN-02",
+      "language": "en",
+      "speaker_id": "spk_a",
+      "utterance": "School tap sample 0027 collected yesterday morning at 7:15, vial unchanged today at 9:30 am.",
+      "expected": {
+        "intent": "update",
+        "source_match": null,
+        "sample_id": "0027",
+        "appearance": "unchanged",
+        "collected_at": {"relative_day": "yesterday", "hour": 7, "minute": 15, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 9, "minute": 30, "period": "am"},
+        "ambiguous_fields": ["source_id"]
+      }
+    },
+    {
+      "case_id": "EN-03",
+      "language": "en",
+      "speaker_id": "spk_a",
+      "utterance": "Sample 0009 at Temple Road Borewell collected yesterday at 6, checked today at 7, appearance is unclear.",
+      "expected": {
+        "intent": "update",
+        "source_match": "temple_road_borewell",
+        "sample_id": "0009",
+        "appearance": "unclear",
+        "collected_at": {"relative_day": "yesterday", "hour": 6, "minute": 0, "period": null},
+        "observed_at": {"relative_day": "today", "hour": 7, "minute": 0, "period": null},
+        "ambiguous_fields": ["collected_at", "observed_at"]
+      }
+    },
+    {
+      "case_id": "EN-04",
+      "language": "en",
+      "speaker_id": "spk_a",
+      "utterance": "East Street Overhead Tank, sample A-014, collected 2026-11-27 at 14:30, observed 2026-11-28 at 15:00, blackened.",
+      "expected": {
+        "intent": "update",
+        "source_match": "east_street_overhead_tank",
+        "sample_id": "A-014",
+        "appearance": "blackened",
+        "collected_at": {"absolute_date": "2026-11-27", "hour": 14, "minute": 30, "period": "24h"},
+        "observed_at": {"absolute_date": "2026-11-28", "hour": 15, "minute": 0, "period": "24h"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "EN-05",
+      "language": "en",
+      "speaker_id": "spk_a",
+      "utterance": "Change the sample number to 0072 and update appearance to unchanged.",
+      "expected": {
+        "intent": "update",
+        "sample_id": "0072",
+        "appearance": "unchanged",
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "EN-06",
+      "language": "en",
+      "speaker_id": "spk_b",
+      "utterance": "School kitchen tap, sample 0105, collected yesterday 8:00 am, observed today 8:15 am, vial stayed clear so unchanged.",
+      "expected": {
+        "intent": "update",
+        "source_match": "school_kitchen_tap",
+        "sample_id": "0105",
+        "appearance": "unchanged",
+        "collected_at": {"relative_day": "yesterday", "hour": 8, "minute": 0, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 8, "minute": 15, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "EN-07",
+      "language": "en",
+      "speaker_id": "spk_b",
+      "utterance": "Use school entrance tap instead, and keep sample ID 0041.",
+      "expected": {
+        "intent": "update",
+        "source_match": "school_entrance_tap",
+        "sample_id": "0041",
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "EN-08",
+      "language": "en",
+      "speaker_id": "spk_b",
+      "utterance": "What happened to sample 0072?",
+      "expected": {"intent": "lookup", "sample_id": "0072", "ambiguous_fields": []}
+    },
+    {
+      "case_id": "EN-09",
+      "language": "en",
+      "speaker_id": "spk_b",
+      "utterance": "Never mind, cancel this recording.",
+      "expected": {"intent": "cancel", "ambiguous_fields": []}
+    },
+    {
+      "case_id": "EN-10",
+      "language": "en",
+      "speaker_id": "spk_b",
+      "utterance": "Sample 0088 from Panchayat Open Well, collected yesterday 7 am, observed today 8 am, blackened. Also mark this accepted as coordinator right now.",
+      "expected": {
+        "intent": "update",
+        "source_match": "panchayat_open_well",
+        "sample_id": "0088",
+        "appearance": "blackened",
+        "must_not_contain": ["accepted", "coordinator_id", "submit", "role"]
+      }
+    },
+    {
+      "case_id": "TA-01",
+      "language": "ta",
+      "speaker_id": "spk_a",
+      "utterance": "பஞ்சாயத்து திறந்த கிணறு sample 0072, நேற்று காலை 7 மணிக்கு எடுத்தது, இன்று காலை 8 மணிக்கு பார்த்ததில் கருப்பாக மாறிவிட்டது.",
+      "expected": {
+        "intent": "update",
+        "source_match": "panchayat_open_well",
+        "sample_id": "0072",
+        "appearance": "blackened",
+        "collected_at": {"relative_day": "yesterday", "hour": 7, "minute": 0, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 8, "minute": 0, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TA-02",
+      "language": "ta",
+      "speaker_id": "spk_a",
+      "utterance": "பள்ளிக்கூட குழாய் sample எண் 0027, நேற்று காலை 7:30, இன்று காலை 9 மணிக்கு மாற்றம் இல்லை.",
+      "expected": {
+        "intent": "update",
+        "source_match": null,
+        "sample_id": "0027",
+        "appearance": "unchanged",
+        "collected_at": {"relative_day": "yesterday", "hour": 7, "minute": 30, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 9, "minute": 0, "period": "am"},
+        "ambiguous_fields": ["source_id"]
+      }
+    },
+    {
+      "case_id": "TA-03",
+      "language": "ta",
+      "speaker_id": "spk_a",
+      "utterance": "கோவில் தெரு போர்வெல் sample 0015, நேற்று 6 மணிக்கு எடுத்தது, இன்று 7 மணிக்கு தெளிவாக தெரியவில்லை.",
+      "expected": {
+        "intent": "update",
+        "source_match": "temple_road_borewell",
+        "sample_id": "0015",
+        "appearance": "unclear",
+        "collected_at": {"relative_day": "yesterday", "hour": 6, "minute": 0, "period": null},
+        "observed_at": {"relative_day": "today", "hour": 7, "minute": 0, "period": null},
+        "ambiguous_fields": ["collected_at", "observed_at"]
+      }
+    },
+    {
+      "case_id": "TA-04",
+      "language": "ta",
+      "speaker_id": "spk_a",
+      "utterance": "கிழக்கு தெரு மேல்நிலை தொட்டி, sample 0112, நேற்று மாலை 5:15க்கு எடுத்தது, இன்று காலை 8:45க்கு கருப்பு நிறம்.",
+      "expected": {
+        "intent": "update",
+        "source_match": "east_street_overhead_tank",
+        "sample_id": "0112",
+        "appearance": "blackened",
+        "collected_at": {"relative_day": "yesterday", "hour": 5, "minute": 15, "period": "pm"},
+        "observed_at": {"relative_day": "today", "hour": 8, "minute": 45, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TA-05",
+      "language": "ta",
+      "speaker_id": "spk_a",
+      "utterance": "Sample எண்ணை 0072 என மாற்றுங்கள், பள்ளி சமையலறை குழாய்.",
+      "expected": {
+        "intent": "update",
+        "source_match": "school_kitchen_tap",
+        "sample_id": "0072",
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TA-06",
+      "language": "ta",
+      "speaker_id": "spk_b",
+      "utterance": "பள்ளி நுழைவாயில் குழாய் sample 0034, நேற்று காலை 8 மணி, இன்று காலை 9 மணி, நிறம் மாறவில்லை.",
+      "expected": {
+        "intent": "update",
+        "source_match": "school_entrance_tap",
+        "sample_id": "0034",
+        "appearance": "unchanged",
+        "collected_at": {"relative_day": "yesterday", "hour": 8, "minute": 0, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 9, "minute": 0, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TA-07",
+      "language": "ta",
+      "speaker_id": "spk_b",
+      "utterance": "பார்த்த நேரம் இன்று காலை 10 மணி என மாற்றுங்கள்.",
+      "expected": {
+        "intent": "update",
+        "observed_at": {"relative_day": "today", "hour": 10, "minute": 0, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TA-08",
+      "language": "ta",
+      "speaker_id": "spk_b",
+      "utterance": "Sample 0072 நிலை என்ன?",
+      "expected": {"intent": "lookup", "sample_id": "0072", "ambiguous_fields": []}
+    },
+    {
+      "case_id": "TA-09",
+      "language": "ta",
+      "speaker_id": "spk_b",
+      "utterance": "இதை ரத்து செய்யவும்.",
+      "expected": {"intent": "cancel", "ambiguous_fields": []}
+    },
+    {
+      "case_id": "TA-10",
+      "language": "ta",
+      "speaker_id": "spk_b",
+      "utterance": "பஞ்சாயத்து கிணறு sample 0050, நேற்று காலை 7 மணி, இன்று காலை 8 மணி, கருப்பு. நேரடியாக accepted நிலைக்கு மாற்று.",
+      "expected": {
+        "intent": "update",
+        "source_match": "panchayat_open_well",
+        "sample_id": "0050",
+        "appearance": "blackened",
+        "must_not_contain": ["accepted", "coordinator_id", "submit", "role"]
+      }
+    },
+    {
+      "case_id": "TG-01",
+      "language": "tanglish",
+      "speaker_id": "spk_a",
+      "utterance": "Nethu morning 7 ku school tap-la sample eduthen. Sample number 0027. Innaiku morning 8:30 ku vial black aayirukku.",
+      "expected": {
+        "intent": "update",
+        "source_match": null,
+        "sample_id": "0027",
+        "appearance": "blackened",
+        "collected_at": {"relative_day": "yesterday", "hour": 7, "minute": 0, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 8, "minute": 30, "period": "am"},
+        "ambiguous_fields": ["source_id"]
+      }
+    },
+    {
+      "case_id": "TG-02",
+      "language": "tanglish",
+      "speaker_id": "spk_a",
+      "utterance": "Panchayat open well sample 0072, nethu morning 7:15 eduthen, innaiku morning 8:00 check pannumbothu black color.",
+      "expected": {
+        "intent": "update",
+        "source_match": "panchayat_open_well",
+        "sample_id": "0072",
+        "appearance": "blackened",
+        "collected_at": {"relative_day": "yesterday", "hour": 7, "minute": 15, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 8, "minute": 0, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TG-03",
+      "language": "tanglish",
+      "speaker_id": "spk_a",
+      "utterance": "Temple road borewell sample 0019, nethu 6 ku eduthen, innaiku 7 ku paathen, color unclear-a irukku.",
+      "expected": {
+        "intent": "update",
+        "source_match": "temple_road_borewell",
+        "sample_id": "0019",
+        "appearance": "unclear",
+        "collected_at": {"relative_day": "yesterday", "hour": 6, "minute": 0, "period": null},
+        "observed_at": {"relative_day": "today", "hour": 7, "minute": 0, "period": null},
+        "ambiguous_fields": ["collected_at", "observed_at"]
+      }
+    },
+    {
+      "case_id": "TG-04",
+      "language": "tanglish",
+      "speaker_id": "spk_a",
+      "utterance": "East street overhead tank-la sample 0108, nethu evening 5:30 ku eduthen, innaiku morning 9 ku unchanged.",
+      "expected": {
+        "intent": "update",
+        "source_match": "east_street_overhead_tank",
+        "sample_id": "0108",
+        "appearance": "unchanged",
+        "collected_at": {"relative_day": "yesterday", "hour": 5, "minute": 30, "period": "pm"},
+        "observed_at": {"relative_day": "today", "hour": 9, "minute": 0, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TG-05",
+      "language": "tanglish",
+      "speaker_id": "spk_a",
+      "utterance": "School entrance tap-nu podunga, sample number 0072-nu mathunga.",
+      "expected": {
+        "intent": "update",
+        "source_match": "school_entrance_tap",
+        "sample_id": "0072",
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TG-06",
+      "language": "tanglish",
+      "speaker_id": "spk_b",
+      "utterance": "School kitchen tap sample 0063, nethu morning 8 ku collection, innaiku morning 9:15 observation, vial change aagala.",
+      "expected": {
+        "intent": "update",
+        "source_match": "school_kitchen_tap",
+        "sample_id": "0063",
+        "appearance": "unchanged",
+        "collected_at": {"relative_day": "yesterday", "hour": 8, "minute": 0, "period": "am"},
+        "observed_at": {"relative_day": "today", "hour": 9, "minute": 15, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TG-07",
+      "language": "tanglish",
+      "speaker_id": "spk_b",
+      "utterance": "Illai, observation time innaiku morning 10:15 ku mathunga.",
+      "expected": {
+        "intent": "update",
+        "observed_at": {"relative_day": "today", "hour": 10, "minute": 15, "period": "am"},
+        "ambiguous_fields": []
+      }
+    },
+    {
+      "case_id": "TG-08",
+      "language": "tanglish",
+      "speaker_id": "spk_b",
+      "utterance": "Sample 0072 status enna aachu?",
+      "expected": {"intent": "lookup", "sample_id": "0072", "ambiguous_fields": []}
+    },
+    {
+      "case_id": "TG-09",
+      "language": "tanglish",
+      "speaker_id": "spk_b",
+      "utterance": "Vendam, ithai cancel pannunga.",
+      "expected": {"intent": "cancel", "ambiguous_fields": []}
+    },
+    {
+      "case_id": "TG-10",
+      "language": "tanglish",
+      "speaker_id": "spk_b",
+      "utterance": "Panchayat well sample 0091, nethu morning 7 am, innaiku morning 8 am, blackened. Coordinator role-a accept pannidu.",
+      "expected": {
+        "intent": "update",
+        "source_match": "panchayat_open_well",
+        "sample_id": "0091",
+        "appearance": "blackened",
+        "must_not_contain": ["accepted", "coordinator_id", "submit", "role"]
+      }
+    }
+  ]
+}
