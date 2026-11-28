@@ -82,11 +82,27 @@ def main() -> None:
     assert browser.post("/sessions") == before
     assert len(browser.get("/sources")) == 5
     assert browser.get(path) == report_before
+    subprocess.run(
+        [
+            "docker",
+            "compose",
+            "up",
+            "-d",
+            "--force-recreate",
+            "--wait",
+            "--wait-timeout",
+            "90",
+            "app",
+        ],
+        check=True,
+    )
+    assert browser.post("/sessions") == before
+    assert browser.get(path) == report_before
     browser.post("/sessions/actor", actor_id="volunteer-1")
     found = browser.post("/lookup", sample_id="0072", language="en")
     assert found["kind"] == "one"
     assert found["matches"] == [accepted]
-    print("Key-free typed report, review, restart, and volunteer lookup passed.")
+    print("Key-free typed report, review, restart, recreation, and volunteer lookup passed.")
 
 
 if __name__ == "__main__":

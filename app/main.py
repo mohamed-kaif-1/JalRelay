@@ -1,11 +1,14 @@
 """FastAPI entry point for the JalRelay runtime."""
 
+import json
 from contextlib import asynccontextmanager
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from app.api.errors import ApiError, api_error_handler, not_found_handler, validation_handler
 from app.api.lookup import router as lookup_router
@@ -18,6 +21,10 @@ from app.core.security import BrowserBoundary
 from app.core.usage import VoiceLimits
 from app.settings import Settings
 from app.storage.database import Database
+
+APP_DIRECTORY = Path(__file__).resolve().parent
+STATIC_DIRECTORY = APP_DIRECTORY / "static"
+OPENAPI_PATH = APP_DIRECTORY.parent / "contracts" / "openapi.json"
 
 
 def create_app(
@@ -34,6 +41,12 @@ def create_app(
         yield
 
     application = FastAPI(title="JalRelay", version=CONTRACT_VERSION, lifespan=lifespan)
+    schema = json.loads(OPENAPI_PATH.read_text(encoding="utf-8"))
+
+    def shared_openapi() -> dict:
+        return schema
+
+    application.openapi = shared_openapi
     application.state.settings = config
     application.state.database = database
     application.state.timezone = ZoneInfo(config.timezone)
@@ -57,9 +70,15 @@ def create_app(
     def healthz() -> dict[str, str]:
         return {"status": "ok"}
 
-    @application.get("/", response_class=HTMLResponse)
-    def main_screen() -> str:
-        return (
+    if STATIC_DIRECTORY.is_dir():
+        application.mount("/static", StaticFiles(directory=STATIC_DIRECTORY), name="static")
+
+    @application.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def main_screen() -> Response:
+        index = STATIC_DIRECTORY / "index.html"
+        if index.is_file():
+            return FileResponse(index, media_type="text/html")
+        return HTMLResponse(
             '<!doctype html><html lang="en"><meta charset="utf-8"><title>JalRelay</title>'
             "<main><h1>JalRelay</h1><p>Synthetic water-test handoff demo.</p></main></html>"
         )

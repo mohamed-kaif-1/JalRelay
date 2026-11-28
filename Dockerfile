@@ -21,9 +21,10 @@ RUN python -m pip install --no-cache-dir -r /tmp/requirements.lock \
     && useradd --uid 10001 --gid 10001 --no-create-home jalrelay \
     && install -d -o jalrelay -g jalrelay -m 0750 /data
 COPY app/ app/
+COPY contracts/openapi.json contracts/openapi.json
 USER jalrelay
 VOLUME ["/data"]
 EXPOSE 3000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=10s --retries=4 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/healthz', timeout=2).close()"]
+    CMD ["python", "-m", "app.healthcheck"]
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3000"]
