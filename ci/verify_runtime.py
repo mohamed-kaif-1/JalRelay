@@ -20,6 +20,9 @@ class Browser:
     def post(self, path: str, **fields):
         return self._request("POST", path, fields)
 
+    def patch(self, path: str, **fields):
+        return self._request("PATCH", path, fields)
+
     def _request(self, method: str, path: str, fields: dict | None = None):
         headers = {"Origin": ORIGIN}
         content = None
@@ -40,8 +43,37 @@ def main() -> None:
     assert data["active_actor"]["actor_id"] == "volunteer-1"
     assert not any(data["provider_capabilities"].values())
     assert len(browser.get("/sources")) == 5
+    draft = browser.post("/reports", language="en")
+    path = f"/reports/{draft['report_id']}"
+    complete = browser.patch(
+        path,
+        expected_version=draft["version"],
+        fields={
+            "source_id": "school-tap-east",
+            "sample_id": "0072",
+            "collected_at": "2026-01-01T12:00:00Z",
+            "observed_at": "2026-01-01T13:00:00Z",
+            "appearance": "unclear",
+        },
+    )
+    confirmation = browser.post(
+        f"{path}/confirmation", expected_version=complete["version"], language="en"
+    )
+    receipt = browser.post(
+        f"{path}/submit",
+        expected_version=confirmation["report_version"],
+        token=confirmation["token"],
+        confirmation_method="button",
+    )
+    assert receipt["submission_round"] == 1
+    submitted = browser.get(path)["report"]
     before = browser.post("/sessions/actor", actor_id="coordinator")
     assert before["active_actor"]["actor_id"] == "coordinator"
+    accepted = browser.post(
+        f"{path}/review", expected_version=submitted["version"], action="accept"
+    )
+    assert accepted["state"] == "accepted"
+    report_before = browser.get(path)
 
     subprocess.run(["docker", "compose", "restart", "app"], check=True)
     subprocess.run(
@@ -49,7 +81,12 @@ def main() -> None:
     )
     assert browser.post("/sessions") == before
     assert len(browser.get("/sources")) == 5
-    print("Session actor, CSRF token, and source catalog survived Compose restart.")
+    assert browser.get(path) == report_before
+    browser.post("/sessions/actor", actor_id="volunteer-1")
+    found = browser.post("/lookup", sample_id="0072", language="en")
+    assert found["kind"] == "one"
+    assert found["matches"] == [accepted]
+    print("Key-free typed report, review, restart, and volunteer lookup passed.")
 
 
 if __name__ == "__main__":
