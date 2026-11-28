@@ -1,14 +1,39 @@
 """FastAPI entry point for the JalRelay runtime."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse
 
+from app.api.errors import ApiError, api_error_handler, not_found_handler, validation_handler
+from app.api.sessions import router as sessions_router
+from app.contracts import CONTRACT_VERSION, ProviderCapabilities
+from app.core.security import BrowserBoundary
 from app.settings import Settings
+from app.storage.database import Database
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    application = FastAPI(title="JalRelay", version="1.0.0")
-    application.state.settings = settings or Settings.from_env()
+    config = settings or Settings.from_env()
+    database = Database(config.database_path)
+
+    @asynccontextmanager
+    async def lifespan(_application: FastAPI):
+        database.initialize()
+        yield
+
+    application = FastAPI(title="JalRelay", version=CONTRACT_VERSION, lifespan=lifespan)
+    application.state.settings = config
+    application.state.database = database
+    application.state.provider_capabilities = ProviderCapabilities(
+        transcription=False, extraction=False, synthesis=False
+    )
+    application.add_middleware(BrowserBoundary, origin=config.origin)
+    application.add_exception_handler(ApiError, api_error_handler)
+    application.add_exception_handler(RequestValidationError, validation_handler)
+    application.add_exception_handler(404, not_found_handler)
+    application.include_router(sessions_router, prefix="/api/v1")
 
     @application.get("/healthz")
     def healthz() -> dict[str, str]:

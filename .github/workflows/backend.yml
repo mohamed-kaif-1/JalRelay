@@ -44,6 +44,7 @@ jobs:
           curl --fail --silent --show-error http://localhost:3000/healthz
           curl --fail --silent --show-error http://localhost:3000/ | grep -F 'JalRelay'
           docker compose exec -T app sh -c 'test "$(id -u)" -ne 0 && test -w /data'
+          python ci/verify_runtime.py
       - name: Stop isolated CI services
         if: always()
         run: docker compose down
