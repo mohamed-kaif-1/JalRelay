@@ -1,20 +1,20 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: option-d-mineral-vermilion · v2.0.0 */
+/* Hallmark · shape: app screen · genre: bold-editorial · theme: pearlescent-gold · v3.0.0 */
 
 :root {
-  /* Surfaces */
-  --color-paper: #F4F3EF;
-  --color-paper-2: #EAE8E1;
+  /* ── Surfaces ──────────────────────────────────────────────── */
+  --color-paper: #F8F7F4;        /* warm ivory base */
+  --color-paper-2: #EDEAE3;
   --color-surface: #FFFFFF;
-  --color-highlight: #EEF2FF;
-  --color-rule: #D4D4D8;
-  --color-field-border: #18181B;
+  --color-highlight: #F7F1E5;    /* pale gold surface for selected states */
+  --color-rule: #DDD8CE;
+  --color-field-border: #26231F;
 
-  /* Ink */
-  --color-ink: #18181B;
-  --color-ink-2: #3F3F46;
-  --color-muted: #52525B;
+  /* ── Ink ────────────────────────────────────────────────────── */
+  --color-ink: #26231F;          /* warm ink */
+  --color-ink-2: #3D3830;
+  --color-muted: #6B6358;
 
-  /* Deep Indigo primary actions & focus */
+  /* ── Accent (deep indigo – primary actions & focus) ─────────── */
   --color-accent: #3730A3;
   --color-accent-hover: #312E81;
   --color-accent-active: #1E1B4B;
@@ -22,13 +22,20 @@
   --color-accent-ink: #FFFFFF;
   --color-focus: #3730A3;
 
-  /* Signal Vermilion REC trigger */
+  /* ── Recording indicator (vermilion – do not recolor) ───────── */
   --color-rec: #E11D48;
   --color-rec-hover: #BE123C;
   --color-rec-soft: #FFE4E6;
   --color-rec-ink: #FFFFFF;
 
-  /* Semantic status tokens (>= 4.5:1 contrast) */
+  /* ── Champagne gold accents ─────────────────────────────────── */
+  --color-gold: #B18A4D;         /* champagne gold */
+  --color-gold-deep: #9C7941;    /* antique gold */
+  --color-gold-soft: #EADCC0;    /* soft champagne */
+  --color-gold-surface: #F7F1E5; /* pale gold surface */
+  --color-gold-ink: #26231F;     /* text on gold – warm ink */
+
+  /* ── Semantic status (≥ 4.5:1 contrast, unchanged) ─────────── */
   --color-info: #1E40AF;
   --color-info-soft: #DBEAFE;
   --color-ok: #14532D;
@@ -38,46 +45,83 @@
   --color-error: #991B1B;
   --color-error-soft: #FEE2E2;
 
-  /* Typography */
-  --font-display: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  /* ── Typography ─────────────────────────────────────────────── */
+  /* Editorial serif (Playfair Display – strong 700/800 weights, high stroke contrast) */
+  --font-heading: "Playfair Display", "Bodoni Moda", Georgia, serif;
+  /* Functional sans-serif */
   --font-body: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-tamil: "Noto Sans Tamil", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: "Playfair Display", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", monospace;
 
-  /* Spacing scale */
+  /* ── Pearl orb ──────────────────────────────────────────────── */
+  --orb-pearl-1: #F4F2FA;   /* milky white */
+  --orb-pearl-2: #DDD4F7;   /* soft lavender */
+  --orb-pearl-3: #A99AEF;   /* periwinkle */
+  --orb-pearl-4: #F4D6ED;   /* pastel pink */
+  --orb-pearl-5: #8170C5;   /* deep violet */
+  --orb-pearl-6: #B8C5F8;   /* light periwinkle */
+  --orb-gradient-idle: radial-gradient(
+    ellipse at 32% 28%,
+    #F7F5FC 0%,
+    #DDD4F7 28%,
+    #A99AEF 55%,
+    #F4D6ED 75%,
+    #8170C5 100%
+  );
+  --orb-gradient-recording: radial-gradient(
+    ellipse at 55% 42%,
+    #F9F4FF 0%,
+    #C4B0F5 25%,
+    #7A65CC 55%,
+    #E8C4E8 80%,
+    #5540A8 100%
+  );
+  --orb-glow-idle: 0 0 0 3px rgba(169,154,239,0.18), 0 4px 24px rgba(129,112,197,0.18);
+  --orb-glow-hover: 0 0 0 4px rgba(169,154,239,0.30), 0 6px 32px rgba(129,112,197,0.28);
+  --orb-glow-recording: 0 0 0 4px rgba(225,29,72,0.14), 0 4px 24px rgba(225,29,72,0.22);
+
+  /* ── Spacing scale ──────────────────────────────────────────── */
   --space-3xs: 2px;
   --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
+  --space-xs:  8px;
+  --space-sm:  12px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
   --space-2xl: 48px;
 
-  /* Type scale */
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lead: 1.125rem;
-  --text-title: 1.25rem;
-  --text-section: 1.75rem;
+  /* ── Type scale ─────────────────────────────────────────────── */
+  --text-xs:      0.75rem;    /* 12px */
+  --text-sm:      0.875rem;   /* 14px */
+  --text-md:      1rem;       /* 16px */
+  --text-lead:    1.125rem;   /* 18px */
+  --text-title:   1.25rem;    /* 20px */
+  --text-section: 1.625rem;   /* 26px – section headings */
+  --text-page:    2rem;       /* 32px – main page title */
   --text-wordmark: 1.1875rem;
 
-  /* Tactile borders, radii & shadows */
+  /* ── Borders, radii & shadows ───────────────────────────────── */
   --radius-input: 8px;
-  --radius-card: 12px;
-  --radius-pill: 999px;
-  --rule-hair: 1px;
-  --border-crisp: 1.5px solid #18181B;
-  --border-dock: 2px solid #18181B;
-  --shadow-tactile: 2px 2px 0 #18181B;
-  --shadow-dock: 3px 3px 0 #18181B;
+  --radius-card:  14px;
+  --radius-pill:  999px;
+  --rule-hair:    1px;
+  --border-crisp: 1px solid var(--color-rule);
+  --border-field: 1.5px solid var(--color-field-border);
+  --border-dock:  1px solid var(--color-rule);
+  --shadow-card:  0 1px 4px rgba(38,35,31,0.07), 0 2px 12px rgba(38,35,31,0.05);
+  --shadow-elevated: 0 4px 20px rgba(38,35,31,0.10), 0 1px 4px rgba(38,35,31,0.06);
+  --shadow-gold-accent: 0 0 0 1px var(--color-gold-soft);
 
-  /* Motion */
-  --dur-micro: 120ms;
-  --dur-short: 200ms;
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --dur-micro: 100ms;
+  --dur-short: 180ms;
+  --dur-medium: 320ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Layout */
+  /* ── Layout ─────────────────────────────────────────────────── */
   --container-max: 1280px;
   --z-base: 1;
   --z-raised: 10;
