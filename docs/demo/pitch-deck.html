@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>JalRelay Prototype Pitch Deck</title>
+  <style>
+    @page { size: A4 landscape; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Instrument Sans", "Segoe UI", sans-serif;
+      color: #162426;
+      background: #ffffff;
+      line-height: 1.45;
+    }
+    .slide {
+      page-break-after: always;
+      padding: 8mm 4mm;
+      border-top: 3px solid #0f6268;
+    }
+    .slide:last-child { page-break-after: auto; }
+    h1 { font-size: 26pt; margin: 0 0 8px; color: #0f6268; }
+    h2 { font-size: 18pt; margin: 0 0 10px; color: #162426; }
+    p, li { font-size: 11.5pt; margin: 0 0 8px; max-width: 78ch; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10.5pt; }
+    th, td { border-bottom: 1px solid #cbd7d8; text-align: left; padding: 6px 8px; }
+    th { font-weight: 700; color: #0f6268; }
+    .meta { font-size: 10pt; color: #465b5e; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <section class="slide">
+    <h1>JalRelay</h1>
+    <p><strong>Multilingual voice-first handoff tracker for village water-testing volunteers and coordinators.</strong></p>
+    <p>Round 2 Prototype (Synthetic Data Only) | Languages: English, Tamil, Tanglish | Deployment: Single-container FastAPI + SQLite</p>
+    <p class="meta">Scope note: Prototype demonstrates workflow integrity and multilingual reporting; it does not establish field water-safety impact or government portal integration.</p>
+  </section>
+
+  <section class="slide">
+    <h2>Problem &amp; Grounded Evidence</h2>
+    <ul>
+      <li><strong>Observed follow-up gap:</strong> A Karnataka CAG audit reported 559 retests among 3,078 contaminated water samples in 2023–24 (Table 5.1). That documents a gap in that audited context, not its local cause.</li>
+      <li><strong>Regulatory distinction:</strong> Ministry of Jal Shakti guidance treats field-test kits (such as H2S vials) as indicative screening requiring laboratory confirmation.</li>
+      <li><strong>Hypothesis to test:</strong> Guided spoken capture + explicit clarification + version-bound handoff receipts reduce incomplete or ambiguous volunteer-to-coordinator records.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Target Users &amp; Core Workflow</h2>
+    <table>
+      <thead><tr><th>Role (Synthetic in P0)</th><th>Primary Job</th><th>Integrity Guardrail</th></tr></thead>
+      <tbody>
+        <tr><td>Trained Volunteer</td><td>Speak or type H2S observation, clarify ambiguity, correct sample IDs (preserving leading zeros like 0072), confirm snapshot</td><td>No silent guessing on school tap aliases or AM/PM; edits invalidate old confirmation tokens</td></tr>
+        <tr><td>Coordinator</td><td>Inspect complete submission, accept review responsibility or request correction with mandatory reason</td><td>Server-enforced role check; accepted records immutable in P0; atomic event trail</td></tr>
+        <tr><td>Evaluator</td><td>Start application without API keys via Docker Compose and verify typed recovery</td><td>Secret-free startup; typed reporting, confirmation, review, and lookup stay operational</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide">
+    <h2>Architecture &amp; Multilingual Design</h2>
+    <ul>
+      <li><strong>Single Runtime:</strong> FastAPI serving vanilla HTML/CSS/ES modules and same-origin REST APIs backed by persistent SQLite.</li>
+      <li><strong>Voice Proposals vs Server Authority:</strong> Sarvam STT (<code>saaras:v4</code>) + Gemini structured extraction (<code>gemini-2.5-flash-lite</code>) propose data only; Python owns validation, ownership, version checks, confirmations, and state transitions.</li>
+      <li><strong>Multilingual Presentation:</strong> Native Tamil script for Tamil speech/display (<code>Noto Sans Tamil</code>), Romanized Tanglish display paired with native Tamil+English synthesis (<code>bulbul:v3</code> / <code>ishita</code>), and <code>Instrument Sans</code> tabular numerals for exact sample IDs.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Dependencies, Cost Controls &amp; Failure Behavior</h2>
+    <ul>
+      <li><strong>Free-Only Bounded Usage:</strong> 25s / 5 MiB audio caps, 30s provider timeouts, session and daily call limits, no automatic paid fallback.</li>
+      <li><strong>Resilient Failure Modes:</strong> Missing keys return explicit capability status while preserving typed workflow; TTS failure keeps saved state and visible text; uncertain submit retries reuse the exact <code>request_id</code> for idempotent receipt recovery.</li>
+      <li><strong>Known Risks:</strong> Real-world Tanglish/Tamil ASR accuracy, free-tier quota limits, and coordinator adoption remain to be measured in live evaluation and practitioner observation.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Validation Plan &amp; Next Steps</h2>
+    <ul>
+      <li><strong>Engineering Verification:</strong> 30-utterance corpus (10 per language across 2 synthetic speaker profiles, target &ge;9/10 critical fields), 6 full voice journeys, 10 spoken corrections, 20 idempotent submit replays, Chrome/Edge accessibility checks.</li>
+      <li><strong>Post-Demo Practitioner Validation:</strong> Observe one coordinator and village volunteers, capture actual paper/WQMIS templates, and measure time, completeness, and duplicate-entry cost against existing reporting tools before any real pilot.</li>
+    </ul>
+  </section>
+</body>
+</html>

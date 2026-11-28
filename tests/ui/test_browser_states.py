@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import socket
 import threading
 import time
@@ -50,29 +51,31 @@ def test_no_key_typed_recovery_leading_zero_and_edit_invalidation(mock_server_ur
         page.goto(mock_server_url, wait_until="networkidle")
 
         # Voice is disabled in no-key mode; typed recovery completes sample 0072
-        assert page.locator("#btn-record").is_disabled()
+        expect(page.locator("#btn-record")).to_be_disabled()
         page.locator("#draft-select").select_option("rep-0072-draft")
-        assert page.locator("#field-sample-id").input_value() == "0072"
+        expect(page.locator("#field-sample-id")).to_have_value("0072")
 
         page.locator("#field-source").select_option("src_school_entrance")
         page.locator("#field-observed-date").fill("2026-11-28")
         page.locator("#field-observed-time").fill("08:00")
         page.locator("#btn-save-draft").click()
         page.locator("#btn-open-confirm").wait_for(state="visible")
-        assert not page.locator("#btn-open-confirm").is_disabled()
+        expect(page.locator("#btn-open-confirm")).to_be_enabled()
 
         # Open Screen B summary -> verify 0072 -> edit invalidates confirmation
         page.locator("#btn-open-confirm").click()
-        assert "0072" in page.locator("#confirm-summary-text").inner_text()
+        expect(page.locator("#confirm-summary-text")).to_contain_text("0072")
         page.locator("#field-sample-id").fill("0073")
-        assert page.locator("#confirm-panel").is_hidden()
+        expect(page.locator("#confirm-panel")).to_be_hidden()
 
         # Restore 0072, save, confirm, submit via button
         page.locator("#field-sample-id").fill("0072")
         page.locator("#btn-save-draft").click()
+        expect(page.locator("#btn-open-confirm")).to_be_enabled()
         page.locator("#btn-open-confirm").click()
+        expect(page.locator("#btn-submit-button")).to_be_enabled()
         page.locator("#btn-submit-button").click()
-        assert "submitted" in page.locator("#receipt-banner").inner_text().lower()
+        expect(page.locator("#receipt-banner")).to_contain_text(re.compile("submitted", re.I))
         browser.close()
 
 
@@ -90,10 +93,11 @@ def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url:
         page.route("**/api/v1/reports/*/turns", inject_xss)
         page.goto(mock_server_url, wait_until="networkidle")
         page.locator("#draft-select").select_option("rep-0072-draft")
+        expect(page.locator("#field-sample-id")).to_have_value("0072")
         # Trigger mock voice upload helper exposed only when MediaRecorder absent or test upload
         page.evaluate("window.__jalrelayTestUploadTurn && window.__jalrelayTestUploadTurn()")
         page.locator("#transcript-text").wait_for(state="visible")
-        assert "<script>window.__xss=1</script>" in page.locator("#transcript-text").inner_text()
+        expect(page.locator("#transcript-text")).to_contain_text("<script>window.__xss=1</script>")
         assert page.evaluate("window.__xss === undefined")
 
         # Stale version 409 triggers authoritative reload
@@ -107,7 +111,7 @@ def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url:
         page.locator("#field-sample-id").fill("0088")
         page.locator("#btn-save-draft").click()
         page.locator("#conflict-banner").wait_for(state="visible")
-        assert page.locator("#field-sample-id").input_value() == "0072"
+        expect(page.locator("#field-sample-id")).to_have_value("0072")
 
         # Switch to coordinator -> accepted report is immutable; submitted report requires reason
         page.locator("#actor-select").select_option("coord_meera")
@@ -118,10 +122,10 @@ def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url:
         page.locator("#review-list button", has_text="rep-0072-submitted").click()
         expect(page.locator("#btn-request-info")).to_be_enabled()
         page.locator("#btn-request-info").click()
-        assert page.locator("#review-reason-error").inner_text().strip() != ""
+        expect(page.locator("#review-reason-error")).not_to_be_empty()
         page.locator("#review-reason").fill("Clarify field reading")
         page.locator("#btn-request-info").click()
-        assert "needs_information" in page.locator("#review-status-banner").inner_text().lower()
+        expect(page.locator("#review-status-banner")).to_contain_text(re.compile("needs_information", re.I))
         browser.close()
 
 
@@ -144,11 +148,14 @@ def test_delayed_receipt_retry_reuses_request_id_and_responsive_viewports(
 
         # Complete draft and simulate uncertain first submit failure -> retry reuses exact request_id
         page.locator("#draft-select").select_option("rep-0072-draft")
+        expect(page.locator("#field-sample-id")).to_have_value("0072")
         page.locator("#field-source").select_option("src_school_entrance")
         page.locator("#field-observed-date").fill("2026-11-28")
         page.locator("#field-observed-time").fill("08:00")
         page.locator("#btn-save-draft").click()
+        expect(page.locator("#btn-open-confirm")).to_be_enabled()
         page.locator("#btn-open-confirm").click()
+        expect(page.locator("#btn-submit-button")).to_be_enabled()
 
         seen_request_ids: list[str] = []
 
@@ -181,10 +188,11 @@ def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) ->
         )
         page.goto(mock_server_url, wait_until="networkidle")
         page.locator("#draft-select").select_option("rep-0072-draft")
+        expect(page.locator("#field-sample-id")).to_have_value("0072")
         page.evaluate("window.__jalrelayTestUploadTurn && window.__jalrelayTestUploadTurn()")
         page.locator("#clarification-box").wait_for(state="visible")
         page.locator("#clarify-options button", has_text="School Entrance Tap").click()
-        assert page.locator("#field-source").input_value() == "src_school_entrance"
+        expect(page.locator("#field-source")).to_have_value("src_school_entrance")
 
         # TTS failure keeps visible text and shows fallback note
         page.unroute("**/api/v1/reports/*/turns")
@@ -194,7 +202,7 @@ def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) ->
         )
         page.evaluate("window.__jalrelayTestUploadTurn && window.__jalrelayTestUploadTurn()")
         page.locator("#reply-audio-fallback").wait_for(state="visible")
-        assert page.locator("#reply-display-text").inner_text().strip() != ""
+        expect(page.locator("#reply-display-text")).not_to_be_empty()
 
         # Switch language to Tamil -> verify document lang and zero horizontal overflow
         page.locator("#lang-select").select_option("ta")
@@ -205,10 +213,10 @@ def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) ->
         page.locator("#tab-lookup").click()
         page.locator("#lookup-sample-id").fill("9999")
         page.locator("#btn-lookup").click()
-        assert "no matching" in page.locator("#lookup-reply-text").inner_text().lower()
+        expect(page.locator("#lookup-reply-text")).to_contain_text(re.compile("no matching", re.I))
 
         page.locator("#lookup-sample-id").fill("0072")
         page.locator("#btn-lookup").click()
         page.locator("#lookup-matches button").first.click()
-        assert "0072" in page.locator("#lookup-matches").inner_text()
+        expect(page.locator("#lookup-matches")).to_contain_text("0072")
         browser.close()
