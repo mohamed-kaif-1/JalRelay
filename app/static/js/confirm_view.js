@@ -1,11 +1,12 @@
 import { newRequestId } from "./api.js";
-import { UI_COPY, formatIstTimestamp, sourceLabel } from "./i18n.js";
+import { UI_COPY, appearanceLabel, formatIstTimestamp, sourceLabel } from "./i18n.js";
 import { announce, clearChildren, elText, renderReplyAudio, state } from "./state.js";
 
 export function createConfirmView(api, recorder, { onSubmitted }) {
   const panel = document.getElementById("confirm-panel");
   const dl = document.getElementById("confirm-summary-dl");
   const summaryText = document.getElementById("confirm-summary-text");
+  const techText = document.getElementById("confirm-tech-text");
   const audioEl = document.getElementById("confirm-audio");
   const phrasesNote = document.getElementById("confirm-phrases-note");
   const errBanner = document.getElementById("submit-error-banner");
@@ -19,20 +20,23 @@ export function createConfirmView(api, recorder, { onSubmitted }) {
 
   function renderSummary(conf) {
     const rep = state.currentReport;
+    const lang = state.language;
     clearChildren(dl);
     const rows = [
-      ["Report ID", `${rep.report_id} (v${rep.version})`],
-      ["Water source", sourceLabel(state.sources, rep.fields.source_id, state.language)],
-      ["Sample ID", rep.fields.sample_id || ""],
+      [UI_COPY[lang]?.fields?.sample_id || "Sample ID", rep.fields.sample_id || ""],
+      [UI_COPY[lang]?.fields?.source_id || "Water source", sourceLabel(state.sources, rep.fields.source_id, lang)],
       ["Test type", "H2S vial observation"],
-      ["Collected at", formatIstTimestamp(rep.fields.collected_at)],
-      ["Observed at", formatIstTimestamp(rep.fields.observed_at)],
-      ["Appearance", rep.fields.appearance || ""],
+      [UI_COPY[lang]?.fields?.collected_at || "Collected at", formatIstTimestamp(rep.fields.collected_at)],
+      [UI_COPY[lang]?.fields?.observed_at || "Observed at", formatIstTimestamp(rep.fields.observed_at)],
+      [UI_COPY[lang]?.fields?.appearance || "Vial appearance", appearanceLabel(rep.fields.appearance, lang)],
     ];
     for (const [k, v] of rows) {
       dl.appendChild(elText("dt", k));
       const dd = elText("dd", v, "tabular");
       dl.appendChild(dd);
+    }
+    if (techText) {
+      techText.textContent = `Report ${rep.report_id} · Version ${rep.version} · Round ${rep.submission_round}`;
     }
     summaryText.textContent = conf.summary.display_text;
     renderReplyAudio(audioEl, null, conf.summary);
@@ -91,7 +95,8 @@ export function createConfirmView(api, recorder, { onSubmitted }) {
       state.pendingSubmitRequestId = null;
       state.pendingSubmitKey = null;
       panel.hidden = true;
-      receiptBanner.textContent = `Submitted ${rc.report_id} (round ${rc.submission_round}) at ${formatIstTimestamp(rc.submitted_at)}. State: ${rc.state}.`;
+      const sid = rep.fields?.sample_id || rc.report_id;
+      receiptBanner.textContent = `Submitted sample ${sid} at ${formatIstTimestamp(rc.submitted_at)} (${rc.report_id}, round ${rc.submission_round}).`;
       receiptBanner.hidden = false;
       await onSubmitted(rc.report_id);
       announce("Report submitted.");

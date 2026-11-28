@@ -1,36 +1,36 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "Field water-handoff desk on off-white paper with deep teal civic actions and bilingual Tamil/Instrument Sans clarity" · vibe: "quiet field ledger on calm paper" · posture: restrained · axes: light/grotesk-sans/cool · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E5 S4 R5 V4 · weakest: S, generic off-white form risk; anchored in H2S vial status semantics, bilingual Instrument Sans + Noto Sans Tamil shaping, and canonical tabular IDs */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: warm-peach-teal · v2.0.0 */
 
 :root {
-  /* Surfaces (off-white tinted toward deep teal hue 190) */
-  --color-paper: oklch(97.6% 0.008 190);
-  --color-paper-2: oklch(95.2% 0.012 190);
-  --color-surface: oklch(99.3% 0.004 190);
-  --color-rule: oklch(86.0% 0.014 190);
-  --color-field-border: oklch(61.0% 0.020 190);
+  /* Warm peach & crisp white surfaces */
+  --color-paper: #FFF8F3;
+  --color-paper-2: #FFF0E5;
+  --color-surface: #FFFFFF;
+  --color-highlight: #FFE0CC;
+  --color-rule: #E5D8CE;
+  --color-field-border: #7A726C;
 
   /* Ink */
-  --color-ink: oklch(19.0% 0.020 195);
-  --color-ink-2: oklch(31.0% 0.018 195);
-  --color-muted: oklch(46.0% 0.016 195);
+  --color-ink: #242B2A;
+  --color-ink-2: #3A4341;
+  --color-muted: #59635F;
 
   /* Deep teal primary actions and focus */
-  --color-accent: oklch(40.0% 0.095 190);
-  --color-accent-hover: oklch(34.5% 0.095 190);
-  --color-accent-active: oklch(30.0% 0.090 190);
-  --color-accent-soft: oklch(92.0% 0.032 190);
-  --color-accent-ink: oklch(98.5% 0.006 190);
-  --color-focus: oklch(44.0% 0.140 195);
+  --color-accent: #075E59;
+  --color-accent-hover: #054A46;
+  --color-accent-active: #043B38;
+  --color-accent-soft: #FFE0CC;
+  --color-accent-ink: #FFFFFF;
+  --color-focus: #075E59;
 
-  /* Semantic status tokens (always paired with visible text) */
-  --color-info: oklch(42.0% 0.100 225);
-  --color-info-soft: oklch(93.5% 0.025 225);
-  --color-ok: oklch(41.0% 0.115 152);
-  --color-ok-soft: oklch(93.0% 0.035 152);
-  --color-warn: oklch(47.0% 0.130 68);
-  --color-warn-soft: oklch(94.0% 0.045 78);
-  --color-error: oklch(46.0% 0.165 25);
-  --color-error-soft: oklch(94.0% 0.035 25);
+  /* Semantic status tokens (all >= 4.5:1 on their soft fills and #FFFFFF) */
+  --color-info: #164E63;
+  --color-info-soft: #E0F2FE;
+  --color-ok: #14532D;
+  --color-ok-soft: #DCFCE7;
+  --color-warn: #7C2D12;
+  --color-warn-soft: #FFEDD5;
+  --color-error: #881337;
+  --color-error-soft: #FFE4E6;
 
   /* Typography (Instrument Sans + Noto Sans Tamil; Goldnic excluded due to commercial license) */
   --font-display: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
@@ -48,7 +48,7 @@
   --space-xl: 40px;
   --space-2xl: 64px;
 
-  /* Type scale (Operate mode fixed rem scale) */
+  /* Type scale */
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lead: 1.125rem;
@@ -61,7 +61,7 @@
   --radius-card: 12px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(19% 0.020 195 / 0.06);
+  --shadow-card: 0 1px 3px rgba(36, 43, 42, 0.06);
 
   /* Motion */
   --dur-micro: 120ms;

@@ -3,6 +3,13 @@ export const UI_COPY = {
     reportTitle: "Volunteer H2S observation",
     lookupTitle: "Status lookup",
     reviewTitle: "Coordinator review queue",
+    voiceTitle: "Voice reporting",
+    fieldsTitle: "Observation details",
+    samplePrefix: "Sample",
+    unset: "Not set",
+    techDetails: "Technical details",
+    missingPrefix: "Still needed",
+    readyConfirm: "All required details are filled. Ready for review and confirmation.",
     saveDraft: "Save draft",
     reviewConfirm: "Review and confirm",
     confirmSubmit: "Confirm and submit",
@@ -18,11 +25,35 @@ export const UI_COPY = {
       needs_information: "Needs information",
       accepted: "Accepted",
     },
+    fields: {
+      source_id: "Water source",
+      sample_id: "Sample ID",
+      collected_at: "Collection date & time",
+      observed_at: "Observation date & time",
+      appearance: "Vial appearance",
+    },
+    appearances: {
+      blackened: "Blackened",
+      unchanged: "Unchanged",
+      unclear: "Unclear",
+    },
+    actions: {
+      submit: "Submitted",
+      accept: "Accepted for review",
+      request_information: "Information requested",
+    },
   },
   ta: {
     reportTitle: "தன்னார்வலர் H2S சோதனை பதிவு",
     lookupTitle: "அறிக்கை நிலை தேடல்",
     reviewTitle: "ஒருங்கிணைப்பாளர் மதிப்பாய்வு",
+    voiceTitle: "குரல் பதிவு",
+    fieldsTitle: "பரிசோதனை விவரங்கள்",
+    samplePrefix: "மாதிரி",
+    unset: "அமைக்கப்படவில்லை",
+    techDetails: "தொழில்நுட்ப விவரங்கள்",
+    missingPrefix: "நிரப்ப வேண்டியவை",
+    readyConfirm: "அனைத்து விவரங்களும் நிரப்பப்பட்டுள்ளன. சரிபார்த்து சமர்ப்பிக்கலாம்.",
     saveDraft: "வரைவைச் சேமி",
     reviewConfirm: "சரிபார்த்து உறுதிப்படுத்து",
     confirmSubmit: "உறுதிப்படுத்தி சமர்ப்பி",
@@ -38,11 +69,35 @@ export const UI_COPY = {
       needs_information: "விவரம் தேவை",
       accepted: "ஏற்றுக்கொள்ளப்பட்டது",
     },
+    fields: {
+      source_id: "நீர் ஆதாரம்",
+      sample_id: "மாதிரி எண்",
+      collected_at: "சேகரித்த தேதி & நேரம்",
+      observed_at: "பரிசோதித்த தேதி & நேரம்",
+      appearance: "குப்பி நிறம்",
+    },
+    appearances: {
+      blackened: "கருப்பாக மாறியது",
+      unchanged: "மாற்றம் இல்லை",
+      unclear: "தெளிவில்லை",
+    },
+    actions: {
+      submit: "சமர்ப்பிக்கப்பட்டது",
+      accept: "மதிப்பாய்வில் ஏற்கப்பட்டது",
+      request_information: "கூடுதல் விவரம் கோரப்பட்டது",
+    },
   },
   tanglish: {
     reportTitle: "Volunteer H2S observation",
     lookupTitle: "Status lookup",
     reviewTitle: "Coordinator review queue",
+    voiceTitle: "Voice reporting",
+    fieldsTitle: "Observation details",
+    samplePrefix: "Sample",
+    unset: "Set aagala",
+    techDetails: "Technical details",
+    missingPrefix: "Innum thevai",
+    readyConfirm: "Ella details-um irukku. Review panni confirm pannalam.",
     saveDraft: "Draft save pannunga",
     reviewConfirm: "Review and confirm",
     confirmSubmit: "Confirm panni submit pannu",
@@ -58,8 +113,38 @@ export const UI_COPY = {
       needs_information: "Needs information",
       accepted: "Accepted",
     },
+    fields: {
+      source_id: "Water source",
+      sample_id: "Sample ID",
+      collected_at: "Collection date & time",
+      observed_at: "Observation date & time",
+      appearance: "Vial appearance",
+    },
+    appearances: {
+      blackened: "Blackened (karuppa maariduchu)",
+      unchanged: "Unchanged (maaramal irukku)",
+      unclear: "Unclear (thelivilla)",
+    },
+    actions: {
+      submit: "Submitted",
+      accept: "Accepted for review",
+      request_information: "Information requested",
+    },
   },
 };
+
+export function fieldLabel(key, language) {
+  return UI_COPY[language]?.fields?.[key] || UI_COPY.en.fields[key] || key;
+}
+
+export function appearanceLabel(val, language) {
+  if (!val) return UI_COPY[language]?.unset || "Not set";
+  return UI_COPY[language]?.appearances?.[val] || UI_COPY.en.appearances[val] || val;
+}
+
+export function actionLabel(act, language) {
+  return UI_COPY[language]?.actions?.[act] || UI_COPY.en.actions[act] || act;
+}
 
 export function formatIstTimestamp(isoUtc) {
   if (!isoUtc) return "Not set";
@@ -95,7 +180,7 @@ export function istDateAndTimeToIso(dateStr, timeStr) {
 }
 
 export function sourceLabel(sources, sourceId, language) {
-  if (!sourceId) return "Not set";
+  if (!sourceId) return UI_COPY[language]?.unset || "Not set";
   const found = sources.find((s) => s.source_id === sourceId);
   if (!found) return sourceId;
   return found.display_names?.[language] || found.display_name || sourceId;

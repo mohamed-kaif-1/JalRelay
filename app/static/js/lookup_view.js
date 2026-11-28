@@ -29,17 +29,17 @@ export function createLookupView(api, recorder) {
   }
 
   function renderSingleMatch(rep) {
+    const lang = state.language;
+    const copy = UI_COPY[lang] || UI_COPY.en;
     const card = document.createElement("div");
     card.className = "well stack-sm";
     const head = document.createElement("div");
-    head.className = "action-row";
-    head.appendChild(elText("strong", `${rep.report_id} (Sample ${rep.fields.sample_id || "unset"})`, "tabular"));
+    head.className = "meta-strip";
     head.appendChild(
-      elText(
-        "span",
-        UI_COPY[state.language]?.states?.[rep.state] || rep.state,
-        `badge badge--${rep.state}`
-      )
+      elText("strong", `${copy.samplePrefix} ${rep.fields.sample_id || copy.unset}`, "sample-hero tabular")
+    );
+    head.appendChild(
+      elText("span", copy.states?.[rep.state] || rep.state, `badge badge--${rep.state}`)
     );
     card.appendChild(head);
 
@@ -47,8 +47,7 @@ export function createLookupView(api, recorder) {
     dl.className = "summary-dl";
     const ev = rep.latest_event;
     const rows = [
-      ["Source", sourceLabel(state.sources, rep.fields.source_id, state.language)],
-      ["Submission round", String(rep.submission_round)],
+      [copy.fields?.source_id || "Water source", sourceLabel(state.sources, rep.fields.source_id, lang)],
       ["Updated at", formatIstTimestamp(rep.updated_at)],
       ["Latest actor", ev ? ev.actor_name : rep.owner_id],
     ];
@@ -60,6 +59,14 @@ export function createLookupView(api, recorder) {
       dl.appendChild(elText("dd", v, "tabular"));
     }
     card.appendChild(dl);
+
+    const details = document.createElement("details");
+    details.className = "tech-details";
+    details.appendChild(elText("summary", copy.techDetails));
+    details.appendChild(
+      elText("p", `Report ${rep.report_id} · Version ${rep.version} · Round ${rep.submission_round}`, "muted-note tabular")
+    );
+    card.appendChild(details);
     return card;
   }
 
@@ -87,9 +94,11 @@ export function createLookupView(api, recorder) {
     for (const rep of result.matches) {
       const wrap = document.createElement("div");
       wrap.className = "stack-sm";
+      const copy = UI_COPY[state.language] || UI_COPY.en;
+      const stateTxt = copy.states?.[rep.state] || rep.state;
       const btn = elText(
         "button",
-        `${rep.report_id}, sample ${rep.fields.sample_id || "unset"}, ${rep.state}, updated ${formatIstTimestamp(rep.updated_at)}`,
+        `${copy.samplePrefix} ${rep.fields.sample_id || copy.unset} · ${stateTxt} · ${formatIstTimestamp(rep.updated_at)} (${rep.report_id})`,
         "btn btn--secondary queue-item-btn tabular"
       );
       btn.type = "button";

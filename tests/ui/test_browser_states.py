@@ -125,7 +125,7 @@ def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url:
         expect(page.locator("#review-reason-error")).not_to_be_empty()
         page.locator("#review-reason").fill("Clarify field reading")
         page.locator("#btn-request-info").click()
-        expect(page.locator("#review-status-banner")).to_contain_text(re.compile("needs_information", re.I))
+        expect(page.locator("#review-status-banner")).to_contain_text(re.compile("needs information", re.I))
         browser.close()
 
 

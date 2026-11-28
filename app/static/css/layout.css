@@ -72,7 +72,7 @@
 }
 
 .nav-bar {
-  background-color: var(--color-paper-2);
+  background-color: var(--color-paper);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
@@ -100,7 +100,7 @@
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.25fr);
   gap: var(--space-lg);
   align-items: start;
 }

@@ -113,6 +113,9 @@ function applyLanguageUi() {
   document.getElementById("heading-report").textContent = copy.reportTitle;
   document.getElementById("heading-lookup").textContent = copy.lookupTitle;
   document.getElementById("heading-review").textContent = copy.reviewTitle;
+  document.getElementById("heading-voice").textContent = copy.voiceTitle;
+  document.getElementById("heading-fields").textContent = copy.fieldsTitle;
+  document.getElementById("summary-tech-details").textContent = copy.techDetails;
   document.getElementById("btn-save-draft").textContent = copy.saveDraft;
   document.getElementById("btn-open-confirm").textContent = copy.reviewConfirm;
   document.getElementById("btn-submit-button").textContent = copy.confirmSubmit;

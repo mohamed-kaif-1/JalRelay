@@ -82,7 +82,7 @@
             <span id="rec-state-badge" class="badge tabular">Idle (00:00 / 00:25)</span>
           </div>
           <div id="voice-error-banner" class="banner banner--error" hidden></div>
-          <div id="clarification-box" class="well stack-sm" hidden>
+          <div id="clarification-box" class="well well--highlight stack-sm" hidden>
             <h3 id="heading-clarify" class="panel-title">Clarification needed</h3>
             <p id="clarify-message"></p>
             <div id="clarify-options" class="action-row"></div>
@@ -99,9 +99,11 @@
         <div class="stack-md">
           <section class="panel stack-md" aria-labelledby="heading-fields">
             <div class="meta-strip">
-              <h2 id="heading-fields" class="panel-title">Observation fields</h2>
+              <div class="stack-sm">
+                <h2 id="heading-fields" class="panel-title">Observation details</h2>
+                <span id="report-sample-hero" class="sample-hero tabular">Sample —</span>
+              </div>
               <span id="report-state-badge" class="badge badge--draft">Draft</span>
-              <span id="report-meta-text" class="muted-note tabular"></span>
             </div>
             <div id="conflict-banner" class="banner banner--warn" hidden>
               <span id="conflict-message"></span>
@@ -164,12 +166,20 @@
               </div>
             </form>
             <div id="receipt-banner" class="banner banner--ok" hidden></div>
+            <details class="tech-details">
+              <summary id="summary-tech-details">Technical details</summary>
+              <p id="report-meta-text" class="muted-note tabular"></p>
+            </details>
           </section>
 
           <section id="confirm-panel" class="panel stack-md" aria-labelledby="heading-confirm" tabindex="-1" hidden>
             <h2 id="heading-confirm" class="panel-title">Confirm current report</h2>
             <dl id="confirm-summary-dl" class="summary-dl"></dl>
             <p id="confirm-summary-text" class="well"></p>
+            <details class="tech-details">
+              <summary>Technical details</summary>
+              <p id="confirm-tech-text" class="muted-note tabular"></p>
+            </details>
             <audio id="confirm-audio" controls hidden></audio>
             <p id="confirm-phrases-note" class="muted-note"></p>
             <div id="submit-error-banner" class="banner banner--error" hidden>
@@ -252,6 +262,10 @@
           <div id="review-empty" class="well">Select a report from the queue to inspect its fields and history.</div>
           <div id="review-detail" class="stack-md" hidden>
             <dl id="review-dl" class="summary-dl"></dl>
+            <details class="tech-details">
+              <summary>Technical details</summary>
+              <p id="review-tech-text" class="muted-note tabular"></p>
+            </details>
             <div class="field">
               <label for="review-reason">Reason (required for Request information)</label>
               <textarea id="review-reason" class="textarea" aria-describedby="review-reason-error"></textarea>

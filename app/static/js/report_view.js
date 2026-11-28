@@ -1,6 +1,7 @@
 import { newRequestId } from "./api.js";
 import {
   UI_COPY,
+  fieldLabel,
   isoToIstDateAndTime,
   istDateAndTimeToIso,
   sourceLabel,
@@ -34,6 +35,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
   const fAppear = document.getElementById("field-appearance");
 
   const stateBadge = document.getElementById("report-state-badge");
+  const sampleHero = document.getElementById("report-sample-hero");
   const metaText = document.getElementById("report-meta-text");
   const missingEl = document.getElementById("missing-summary");
   const conflictBanner = document.getElementById("conflict-banner");
@@ -102,8 +104,10 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     for (const rep of visible) {
       const opt = document.createElement("option");
       opt.value = rep.report_id;
-      const sid = rep.fields?.sample_id ? `#${rep.fields.sample_id}` : "no sample";
-      opt.textContent = `${rep.report_id} (${sid}, ${rep.state})`;
+      const copy = UI_COPY[state.language] || UI_COPY.en;
+      const sid = rep.fields?.sample_id ? `${copy.samplePrefix} ${rep.fields.sample_id}` : copy.unset;
+      const stateTxt = copy.states?.[rep.state] || rep.state;
+      opt.textContent = `${sid} — ${stateTxt} (${rep.report_id})`;
       draftSelect.appendChild(opt);
     }
     if (state.currentReport) {
@@ -118,19 +122,26 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       rep && isVolunteer && (rep.state === "draft" || rep.state === "needs_information")
     );
     if (!rep) {
+      if (sampleHero) sampleHero.textContent = "—";
       metaText.textContent = "No active draft";
       btnConfirm.disabled = true;
       btnSave.disabled = true;
       return;
     }
+    const copy = UI_COPY[state.language] || UI_COPY.en;
     stateBadge.className = `badge badge--${rep.state}`;
-    stateBadge.textContent =
-      UI_COPY[state.language]?.states?.[rep.state] || rep.state;
-    metaText.textContent = `${rep.report_id}, v${rep.version}, round ${rep.submission_round}`;
+    stateBadge.textContent = copy.states?.[rep.state] || rep.state;
+    if (sampleHero) {
+      sampleHero.textContent = rep.fields.sample_id
+        ? `${copy.samplePrefix} ${rep.fields.sample_id}`
+        : `${copy.samplePrefix}: ${copy.unset}`;
+    }
+    metaText.textContent = `Report ${rep.report_id} · Version ${rep.version} · Round ${rep.submission_round}`;
+    const missingNames = rep.missing_fields.map((k) => fieldLabel(k, state.language));
     missingEl.textContent =
-      rep.missing_fields.length > 0
-        ? `Missing fields: ${rep.missing_fields.join(", ")}`
-        : "All required fields present. Ready for confirmation.";
+      missingNames.length > 0
+        ? `${copy.missingPrefix}: ${missingNames.join(", ")}`
+        : copy.readyConfirm;
 
     fSource.value = rep.fields.source_id || "";
     fSample.value = rep.fields.sample_id || "";

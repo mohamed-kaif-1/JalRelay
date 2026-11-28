@@ -1,5 +1,5 @@
 import { newRequestId } from "./api.js";
-import { UI_COPY, formatIstTimestamp, sourceLabel } from "./i18n.js";
+import { UI_COPY, actionLabel, appearanceLabel, formatIstTimestamp, sourceLabel } from "./i18n.js";
 import { announce, clearChildren, elText, state } from "./state.js";
 
 export function createReviewView(api, { onUpdated }) {
@@ -36,14 +36,23 @@ export function createReviewView(api, { onUpdated }) {
       btn.type = "button";
       btn.className = "btn btn--secondary queue-item-btn";
       btn.setAttribute("aria-pressed", String(state.selectedReviewId === rep.report_id));
-      const label = `${rep.report_id}, Sample ${rep.fields.sample_id || "unset"}, Round ${rep.submission_round}`;
-      btn.appendChild(elText("span", label, "tabular"));
-      btn.appendChild(
+      const lang = state.language;
+      const copy = UI_COPY[lang] || UI_COPY.en;
+      const left = document.createElement("span");
+      left.className = "stack-sm";
+      left.appendChild(
         elText(
-          "span",
-          UI_COPY[state.language]?.states?.[rep.state] || rep.state,
-          `badge badge--${rep.state}`
+          "strong",
+          `${copy.samplePrefix} ${rep.fields.sample_id || copy.unset} · ${sourceLabel(state.sources, rep.fields.source_id, lang)}`,
+          "tabular"
         )
+      );
+      left.appendChild(
+        elText("span", `${rep.report_id} · Round ${rep.submission_round}`, "muted-note tabular")
+      );
+      btn.appendChild(left);
+      btn.appendChild(
+        elText("span", copy.states?.[rep.state] || rep.state, `badge badge--${rep.state}`)
       );
       btn.addEventListener("click", () => selectReport(rep.report_id));
       li.appendChild(btn);
@@ -70,22 +79,26 @@ export function createReviewView(api, { onUpdated }) {
     }
     const rep = selectedData.report;
     const events = selectedData.events || [];
+    const lang = state.language;
+    const copy = UI_COPY[lang] || UI_COPY.en;
     emptyEl.hidden = true;
     detailEl.hidden = false;
     clearChildren(dlEl);
     const rows = [
-      ["Report ID", `${rep.report_id} (v${rep.version})`],
-      ["State", UI_COPY[state.language]?.states?.[rep.state] || rep.state],
-      ["Submission round", String(rep.submission_round)],
-      ["Sample ID", rep.fields.sample_id || ""],
-      ["Source", sourceLabel(state.sources, rep.fields.source_id, state.language)],
-      ["Collected at", formatIstTimestamp(rep.fields.collected_at)],
-      ["Observed at", formatIstTimestamp(rep.fields.observed_at)],
-      ["Appearance", rep.fields.appearance || ""],
+      [copy.fields?.sample_id || "Sample ID", rep.fields.sample_id || copy.unset],
+      ["Status", copy.states?.[rep.state] || rep.state],
+      [copy.fields?.source_id || "Water source", sourceLabel(state.sources, rep.fields.source_id, lang)],
+      [copy.fields?.collected_at || "Collected at", formatIstTimestamp(rep.fields.collected_at)],
+      [copy.fields?.observed_at || "Observed at", formatIstTimestamp(rep.fields.observed_at)],
+      [copy.fields?.appearance || "Vial appearance", appearanceLabel(rep.fields.appearance, lang)],
     ];
     for (const [k, v] of rows) {
       dlEl.appendChild(elText("dt", k));
       dlEl.appendChild(elText("dd", v, "tabular"));
+    }
+    const techEl = document.getElementById("review-tech-text");
+    if (techEl) {
+      techEl.textContent = `Report ${rep.report_id} · Version ${rep.version} · Round ${rep.submission_round}`;
     }
 
     const canReview = rep.state === "submitted";
@@ -101,7 +114,9 @@ export function createReviewView(api, { onUpdated }) {
         const li = document.createElement("li");
         li.className = "timeline-item";
         const reasonTxt = ev.reason ? ` — Reason: ${ev.reason}` : "";
-        li.textContent = `${formatIstTimestamp(ev.occurred_at)} · ${ev.actor_name} · ${ev.action} (${ev.previous_state || "none"} to ${ev.new_state}, round ${ev.submission_round})${reasonTxt}`;
+        const actTxt = actionLabel(ev.action, lang);
+        const stateTxt = copy.states?.[ev.new_state] || ev.new_state;
+        li.textContent = `${formatIstTimestamp(ev.occurred_at)} · ${ev.actor_name} · ${actTxt} → ${stateTxt} (round ${ev.submission_round})${reasonTxt}`;
         eventsEl.appendChild(li);
       }
     }
@@ -128,8 +143,10 @@ export function createReviewView(api, { onUpdated }) {
         newRequestId()
       );
       reasonEl.value = "";
+      const stateLabel = UI_COPY[state.language]?.states?.[res.data.state] || res.data.state;
+      const sid = res.data.fields?.sample_id || res.data.report_id;
       banner.className = "banner banner--ok";
-      banner.textContent = `Updated report ${res.data.report_id} to state: ${res.data.state}.`;
+      banner.textContent = `Updated sample ${sid}: ${stateLabel}.`;
       banner.hidden = false;
       await onUpdated();
       await selectReport(rep.report_id);
