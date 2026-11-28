@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "KEY_NOT_SET",
+    "message": "Voice service is unavailable until it is configured.",
+    "field_errors": {},
+    "retryable": false
+  },
+  "request_id": "00000000-0000-4000-8000-000000000217",
+  "contract_version": "1.0.0"
+}

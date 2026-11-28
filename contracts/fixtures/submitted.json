@@ -1,0 +1,34 @@
+{
+  "data": {
+    "report_id": "00000000-0000-4000-8000-000000000001",
+    "owner_id": "volunteer-1",
+    "coordinator_id": "coordinator",
+    "version": 3,
+    "state": "submitted",
+    "fields": {
+      "source_id": "school-tap-east",
+      "sample_id": "0072",
+      "test_type": "h2s_observation",
+      "collected_at": "2026-11-27T01:30:00Z",
+      "observed_at": "2026-11-28T06:00:00Z",
+      "appearance": "unclear"
+    },
+    "missing_fields": [],
+    "submission_round": 1,
+    "created_at": "2026-11-28T07:01:00Z",
+    "updated_at": "2026-11-28T07:03:00Z",
+    "latest_event": {
+      "event_id": "00000000-0000-4000-8000-000000000103",
+      "actor_id": "volunteer-1",
+      "actor_name": "Arun",
+      "action": "submitted",
+      "occurred_at": "2026-11-28T07:03:00Z",
+      "previous_state": "draft",
+      "new_state": "submitted",
+      "reason": null,
+      "submission_round": 1
+    }
+  },
+  "request_id": "00000000-0000-4000-8000-000000000203",
+  "contract_version": "1.0.0"
+}

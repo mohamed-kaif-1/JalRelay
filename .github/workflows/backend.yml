@@ -21,20 +21,29 @@ jobs:
           docker version
           docker compose version
           git diff --check HEAD^ HEAD
-      - name: Resolve initial Linux locks
-        id: locks
-        if: ${{ hashFiles('requirements.lock', 'requirements-dev.lock') == '' }}
+      - name: Build both images
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/work" -w /work \
-            python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 \
-            python ci/resolve_locks.py
-      - name: Save locks for review
-        if: ${{ steps.locks.outcome == 'success' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: linux-dependency-locks
-          path: |
-            requirements.lock
-            requirements-dev.lock
-          if-no-files-found: error
+          docker compose config --quiet
+          docker compose --profile dev build dev
+          docker compose build app
+      - name: Check dependencies and imports
+        run: |
+          docker compose --profile dev run --rm dev python -m pip check
+          docker compose run --rm --no-deps app python -m pip check
+          docker compose run --rm --no-deps app python -c 'import app.contracts, app.main'
+      - name: Run backend tests and lint
+        run: |
+          docker compose --profile dev run --rm dev python -m pytest -q -m 'not live and not e2e'
+          docker compose --profile dev run --rm dev python -m ruff check app tests ci contracts
+          docker compose --profile dev run --rm dev python -m ruff format --check app tests ci contracts
+      - name: Verify key-free runtime
+        run: |
+          unset SARVAM_API_KEY GEMINI_API_KEY
+          test ! -f .env
+          docker compose up -d --wait --wait-timeout 90 app
+          curl --fail --silent --show-error http://localhost:3000/healthz
+          curl --fail --silent --show-error http://localhost:3000/ | grep -F 'JalRelay'
+          docker compose exec -T app sh -c 'test "$(id -u)" -ne 0 && test -w /data'
+      - name: Stop isolated CI services
+        if: always()
+        run: docker compose down

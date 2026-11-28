@@ -1,0 +1,18 @@
+{
+  "data": {
+    "token": "example-confirmation-token",
+    "report_version": 2,
+    "expires_at": "2026-11-28T07:07:00Z",
+    "summary": {
+      "message_key": "confirmation_summary",
+      "display_text": "Sample 0072 at East school tap was collected at 7:00 AM IST on November 27 and observed at 11:30 AM IST on November 28. Appearance: unclear. To submit, use the button or say yes submit.",
+      "speech_text": "Sample 0072 at East school tap was collected at 7:00 AM IST on November 27 and observed at 11:30 AM IST on November 28. Appearance: unclear. To submit, use the button or say yes submit.",
+      "language": "en",
+      "audio_base64": null,
+      "audio_mime": null,
+      "speech_status": "not_requested"
+    }
+  },
+  "request_id": "00000000-0000-4000-8000-000000000206",
+  "contract_version": "1.0.0"
+}

@@ -1,0 +1,63 @@
+{
+  "data": [
+    {
+      "source_id": "school-tap-east",
+      "display_names": {
+        "ta": "கிழக்கு பள்ளிக் குழாய்",
+        "en": "East school tap",
+        "tanglish": "East school tap"
+      },
+      "aliases": [
+        "school tap",
+        "east school tap"
+      ]
+    },
+    {
+      "source_id": "school-tap-west",
+      "display_names": {
+        "ta": "மேற்கு பள்ளிக் குழாய்",
+        "en": "West school tap",
+        "tanglish": "West school tap"
+      },
+      "aliases": [
+        "school tap",
+        "west school tap"
+      ]
+    },
+    {
+      "source_id": "community-tap",
+      "display_names": {
+        "ta": "சமூகக் குழாய்",
+        "en": "Community tap",
+        "tanglish": "Community tap"
+      },
+      "aliases": [
+        "community tap"
+      ]
+    },
+    {
+      "source_id": "market-tap",
+      "display_names": {
+        "ta": "சந்தைக் குழாய்",
+        "en": "Market tap",
+        "tanglish": "Market tap"
+      },
+      "aliases": [
+        "market tap"
+      ]
+    },
+    {
+      "source_id": "library-tap",
+      "display_names": {
+        "ta": "நூலகக் குழாய்",
+        "en": "Library tap",
+        "tanglish": "Library tap"
+      },
+      "aliases": [
+        "library tap"
+      ]
+    }
+  ],
+  "request_id": "00000000-0000-4000-8000-000000000201",
+  "contract_version": "1.0.0"
+}

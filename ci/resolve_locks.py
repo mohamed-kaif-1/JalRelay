@@ -28,11 +28,12 @@ def resolve(source: str, target: str, *, constraint: str | None = None) -> None:
         subprocess.run(command, check=True)
         packages = json.loads(report.read_text(encoding="utf-8"))["install"]
     pins = [
-        f'{package["metadata"]["name"]}=={package["metadata"]["version"]}'
-        for package in packages
+        f"{package['metadata']['name']}=={package['metadata']['version']}" for package in packages
     ]
     header = f"# Resolved from {source} on Linux using Python {sys.version.split()[0]}.\n"
-    Path(target).write_text(header + "\n".join(sorted(pins, key=str.lower)) + "\n", encoding="utf-8")
+    Path(target).write_text(
+        header + "\n".join(sorted(pins, key=str.lower)) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
