@@ -48,6 +48,11 @@ def save_operation(
         INSERT INTO request_operations
             (workspace_id, actor_id, request_id, operation, payload_hash, response_json)
         VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (workspace_id, actor_id, request_id) DO UPDATE
+        SET response_json = excluded.response_json
+        WHERE request_operations.operation = excluded.operation
+            AND request_operations.payload_hash = excluded.payload_hash
+            AND request_operations.response_json = 'null'
         """,
         (
             actor.workspace_id,
