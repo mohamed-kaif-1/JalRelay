@@ -6,8 +6,11 @@ FROM base AS dev
 WORKDIR /work
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
 COPY requirements-dev.lock /tmp/requirements-dev.lock
-RUN python -m pip install --no-cache-dir -r /tmp/requirements-dev.lock \
-    && python -m playwright install --with-deps chromium
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && python -m pip install --no-cache-dir -r /tmp/requirements-dev.lock \
+    && python -m playwright install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
 
 FROM base AS runtime
 WORKDIR /srv/jalrelay

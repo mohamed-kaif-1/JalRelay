@@ -185,9 +185,11 @@ def test_canonical_openapi_matches_export_and_declares_both_submission_encodings
     submit = document["paths"]["/api/v1/reports/{id}/submit"]["post"]
     assert "X-CSRF-Token" in [item["name"] for item in submit["parameters"]]
     assert set(submit["requestBody"]["content"]) == {"application/json", "multipart/form-data"}
+    upload = submit["requestBody"]["content"]["multipart/form-data"]
+    assert upload["encoding"]["audio"]["contentType"] == "audio/wav"
     assert (
         document["components"]["schemas"]["VoiceSubmitRequest"]["properties"]["audio"][
             "contentMediaType"
         ]
-        == "application/octet-stream"
+        == "audio/wav"
     )

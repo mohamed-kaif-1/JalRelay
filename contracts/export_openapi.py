@@ -12,6 +12,7 @@ from pydantic import BaseModel, TypeAdapter
 from pydantic.json_schema import JsonSchemaMode, models_json_schema
 
 from app.contract_requests import (
+    AUDIO_UPLOAD_MIME,
     ButtonSubmitRequest,
     ConfirmationRequest,
     CreateReportRequest,
@@ -185,6 +186,10 @@ def build_openapi() -> dict:
                     for media_type, model in operation.inputs.items()
                 },
             }
+            if MULTIPART in operation.inputs:
+                item["requestBody"]["content"][MULTIPART]["encoding"] = {
+                    "audio": {"contentType": AUDIO_UPLOAD_MIME}
+                }
 
         if operation.name not in {"health", "createSession"}:
             item["security"] = [{"sessionCookie": []}]

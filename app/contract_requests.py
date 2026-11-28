@@ -1,9 +1,9 @@
 """Request models for the shared HTTP API."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import UploadFile
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from app.contracts import (
     Appearance,
@@ -17,6 +17,15 @@ from app.contracts import (
     UUIDString,
     Version,
 )
+
+AUDIO_UPLOAD_MIME = "audio/wav"
+WavUpload = Annotated[
+    UploadFile,
+    Field(
+        description="PCM WAV audio, at most 25 seconds and 5 MiB with default limits.",
+        json_schema_extra={"contentMediaType": AUDIO_UPLOAD_MIME},
+    ),
+]
 
 
 class SessionRequest(ContractModel):
@@ -61,7 +70,7 @@ class VoiceSubmitRequest(VersionedRequest):
     token: str
     confirmation_method: Literal["voice"]
     language: Language
-    audio: UploadFile
+    audio: WavUpload
 
 
 class ReviewRequest(VersionedRequest):
@@ -80,10 +89,10 @@ class LookupRequest(LookupFields, SessionRequest):
 
 
 class ReportTurnRequest(VersionedRequest):
-    audio: UploadFile
+    audio: WavUpload
     language: Language
 
 
 class LookupTurnRequest(SessionRequest):
-    audio: UploadFile
+    audio: WavUpload
     language: Language

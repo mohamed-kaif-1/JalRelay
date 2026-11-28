@@ -620,6 +620,11 @@
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/ReportTurnRequest"
+              },
+              "encoding": {
+                "audio": {
+                  "contentType": "audio/wav"
+                }
               }
             }
           }
@@ -847,6 +852,11 @@
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/VoiceSubmitRequest"
+              },
+              "encoding": {
+                "audio": {
+                  "contentType": "audio/wav"
+                }
               }
             }
           }
@@ -1151,6 +1161,11 @@
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/LookupTurnRequest"
+              },
+              "encoding": {
+                "audio": {
+                  "contentType": "audio/wav"
+                }
               }
             }
           }
@@ -1640,7 +1655,8 @@
             "type": "string"
           },
           "audio": {
-            "contentMediaType": "application/octet-stream",
+            "contentMediaType": "audio/wav",
+            "description": "PCM WAV audio, at most 25 seconds and 5 MiB with default limits.",
             "title": "Audio",
             "type": "string"
           },
@@ -2147,7 +2163,8 @@
             "type": "integer"
           },
           "audio": {
-            "contentMediaType": "application/octet-stream",
+            "contentMediaType": "audio/wav",
+            "description": "PCM WAV audio, at most 25 seconds and 5 MiB with default limits.",
             "title": "Audio",
             "type": "string"
           },
@@ -2657,7 +2674,8 @@
             "type": "string"
           },
           "audio": {
-            "contentMediaType": "application/octet-stream",
+            "contentMediaType": "audio/wav",
+            "description": "PCM WAV audio, at most 25 seconds and 5 MiB with default limits.",
             "title": "Audio",
             "type": "string"
           }
