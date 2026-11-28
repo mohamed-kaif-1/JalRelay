@@ -1,0 +1,77 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "Field water-handoff desk on off-white paper with deep teal civic actions and bilingual Tamil/Instrument Sans clarity" · vibe: "quiet field ledger on calm paper" · posture: restrained · axes: light/grotesk-sans/cool · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E5 S4 R5 V4 · weakest: S, generic off-white form risk; anchored in H2S vial status semantics, bilingual Instrument Sans + Noto Sans Tamil shaping, and canonical tabular IDs */
+
+:root {
+  /* Surfaces (off-white tinted toward deep teal hue 190) */
+  --color-paper: oklch(97.6% 0.008 190);
+  --color-paper-2: oklch(95.2% 0.012 190);
+  --color-surface: oklch(99.3% 0.004 190);
+  --color-rule: oklch(86.0% 0.014 190);
+  --color-field-border: oklch(61.0% 0.020 190);
+
+  /* Ink */
+  --color-ink: oklch(19.0% 0.020 195);
+  --color-ink-2: oklch(31.0% 0.018 195);
+  --color-muted: oklch(46.0% 0.016 195);
+
+  /* Deep teal primary actions and focus */
+  --color-accent: oklch(40.0% 0.095 190);
+  --color-accent-hover: oklch(34.5% 0.095 190);
+  --color-accent-active: oklch(30.0% 0.090 190);
+  --color-accent-soft: oklch(92.0% 0.032 190);
+  --color-accent-ink: oklch(98.5% 0.006 190);
+  --color-focus: oklch(44.0% 0.140 195);
+
+  /* Semantic status tokens (always paired with visible text) */
+  --color-info: oklch(42.0% 0.100 225);
+  --color-info-soft: oklch(93.5% 0.025 225);
+  --color-ok: oklch(41.0% 0.115 152);
+  --color-ok-soft: oklch(93.0% 0.035 152);
+  --color-warn: oklch(47.0% 0.130 68);
+  --color-warn-soft: oklch(94.0% 0.045 78);
+  --color-error: oklch(46.0% 0.165 25);
+  --color-error-soft: oklch(94.0% 0.035 25);
+
+  /* Typography (Instrument Sans + Noto Sans Tamil; Goldnic excluded due to commercial license) */
+  --font-display: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  /* Type scale (Operate mode fixed rem scale) */
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.25rem;
+  --text-section: 1.5rem;
+  --text-wordmark: 1.25rem;
+
+  /* Radii & elevation */
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(19% 0.020 195 / 0.06);
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-max: 1360px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-modal: 400;
+}
