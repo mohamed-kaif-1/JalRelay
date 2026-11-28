@@ -1,4 +1,7 @@
-/* JalRelay Option D: Base reset, typography, and accessibility primitives */
+/* JalRelay — Base reset, editorial typography and accessibility primitives */
+
+/* ── Google Fonts: Playfair Display (editorial serif, 400/600/700/800/900) ── */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap");
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -6,7 +9,7 @@
 
 html {
   overflow-x: clip;
-  scrollbar-color: var(--color-field-border) var(--color-paper-2);
+  scrollbar-color: var(--color-rule) var(--color-paper-2);
 }
 
 body {
@@ -20,8 +23,10 @@ body {
   font-size: var(--text-md);
   line-height: 1.55;
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Tamil and multilingual support */
 [lang="ta"] body,
 .tamil-text {
   font-family: var(--font-tamil);
@@ -29,18 +34,34 @@ body {
   letter-spacing: 0;
 }
 
+/* ── Editorial heading hierarchy ─────────────────────────── */
 h1, h2, h3 {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 700;
   color: var(--color-ink);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 h1 {
+  font-size: var(--text-page);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: var(--text-section);
   font-weight: 700;
+}
+
+h3 {
+  font-size: var(--text-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -49,10 +70,15 @@ p {
   overflow-wrap: break-word;
 }
 
-.tabular {
+/* Tabular numerals for timers, IDs, measurements */
+.tabular,
+.rec-timer,
+time {
   font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum";
 }
 
+/* ── Accessibility utilities ──────────────────────────────── */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -73,10 +99,11 @@ p {
   padding: var(--space-xs) var(--space-md);
   background-color: var(--color-accent);
   color: var(--color-accent-ink);
-  border: var(--border-crisp);
+  border: 1.5px solid currentColor;
   border-radius: var(--radius-input);
   text-decoration: none;
   font-weight: 600;
+  transition: top var(--dur-short) var(--ease-out);
 }
 
 .skip-link:focus {
@@ -84,13 +111,14 @@ p {
 }
 
 ::selection {
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-gold-soft);
   color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 2.5px solid var(--color-focus);
   outline-offset: 2px;
+  border-radius: 2px;
 }
 
 [hidden] {

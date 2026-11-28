@@ -1,4 +1,8 @@
-/* JalRelay Option D: Sticky compact topbar, 42/58 workspace grid, responsive breakpoints */
+/* JalRelay — Layout: topbar, navigation, workspace grid, responsive breakpoints */
+
+/* ═══════════════════════════════════════════════════════
+   APP CONTAINER
+══════════════════════════════════════════════════════════ */
 
 .app-container {
   max-width: var(--container-max);
@@ -6,12 +10,18 @@
   padding-inline: var(--space-lg);
 }
 
+/* ═══════════════════════════════════════════════════════
+   TOP BAR — clean white header with editorial wordmark
+══════════════════════════════════════════════════════════ */
+
 .topbar {
   background-color: var(--color-surface);
-  border-bottom: var(--border-crisp);
+  border-bottom: 1px solid var(--color-rule);
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  /* Faint gold shimmer on the bottom edge */
+  box-shadow: 0 1px 0 var(--color-gold-soft), 0 2px 8px rgba(38,35,31,0.04);
 }
 
 .topbar-inner {
@@ -23,6 +33,16 @@
   padding-block: var(--space-xs);
 }
 
+/* Left side: brand + nav */
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
 .brand-group {
   display: flex;
   align-items: center;
@@ -31,28 +51,33 @@
   min-width: 0;
 }
 
+/* Editorial serif wordmark */
 .wordmark {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  font-family: var(--font-wordmark);
-  font-size: var(--text-wordmark);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-heading);
+  font-size: var(--text-title);
+  font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
   text-decoration: none;
+  line-height: 1;
 }
 
 .wordmark-mark {
   width: 22px;
   height: 22px;
-  color: var(--color-accent);
   flex-shrink: 0;
 }
 
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION TABS — compact, gold active indicator
+══════════════════════════════════════════════════════════ */
+
 .nav-bar {
   background-color: var(--color-surface);
-  border-top: var(--rule-hair) solid var(--color-rule);
+  border-top: 1px solid var(--color-rule);
 }
 
 .nav-tabs {
@@ -62,6 +87,10 @@
   gap: var(--space-2xs);
   min-width: 0;
 }
+
+/* ═══════════════════════════════════════════════════════
+   TOPBAR CONTROLS
+══════════════════════════════════════════════════════════ */
 
 .topbar-controls {
   display: flex;
@@ -80,6 +109,7 @@
 }
 
 .inline-control label {
+  font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-muted);
@@ -90,7 +120,13 @@
   min-height: 36px;
   padding-block: var(--space-2xs);
   width: auto;
+  border-color: var(--color-rule);
+  font-size: var(--text-sm);
 }
+
+/* ═══════════════════════════════════════════════════════
+   MAIN WORKSPACE
+══════════════════════════════════════════════════════════ */
 
 .main-area {
   padding-block: var(--space-lg) var(--space-2xl);
@@ -104,8 +140,12 @@
   gap: var(--space-md);
   margin-bottom: var(--space-lg);
   padding-bottom: var(--space-md);
-  border-bottom: var(--border-crisp);
+  border-bottom: 1px solid var(--color-rule);
 }
+
+/* ═══════════════════════════════════════════════════════
+   WORKSPACE GRID — 42/58 split, voice deck sticky
+══════════════════════════════════════════════════════════ */
 
 .workspace-grid {
   display: grid;
@@ -120,26 +160,18 @@
   min-width: 0;
 }
 
-.stack-lg {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  min-width: 0;
+/* Voice deck panel extras */
+.voice-deck-head {
+  margin-bottom: var(--space-xs);
 }
 
-.stack-md {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  min-width: 0;
-}
+/* ═══════════════════════════════════════════════════════
+   STACK UTILITIES
+══════════════════════════════════════════════════════════ */
 
-.stack-sm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  min-width: 0;
-}
+.stack-lg  { display: flex; flex-direction: column; gap: var(--space-lg);  min-width: 0; }
+.stack-md  { display: flex; flex-direction: column; gap: var(--space-md);  min-width: 0; }
+.stack-sm  { display: flex; flex-direction: column; gap: var(--space-xs);  min-width: 0; }
 
 .row-2col {
   display: grid;
@@ -147,13 +179,21 @@
   gap: var(--space-md);
 }
 
+/* ═══════════════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════════════════ */
+
 .app-footer {
-  border-top: var(--border-crisp);
+  border-top: 1px solid var(--color-rule);
   background-color: var(--color-paper-2);
   padding-block: var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE — tablet breakpoint (< 60rem)
+══════════════════════════════════════════════════════════ */
 
 @media (max-width: 59.99rem) {
   .workspace-grid {
@@ -169,6 +209,10 @@
     gap: var(--space-xs) var(--space-sm);
   }
 }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE — mobile breakpoint (< 48rem)
+══════════════════════════════════════════════════════════ */
 
 @media (max-width: 48rem) {
   .app-container {
@@ -189,7 +233,7 @@
   }
 
   .inline-control {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
     justify-content: space-between;
   }
 
@@ -205,15 +249,12 @@
 
   .voice-dock {
     gap: var(--space-xs);
-    padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
+    padding: var(--space-sm);
+    flex-wrap: wrap;
   }
 
   .btn-rec-circle {
-    width: 54px;
-    height: 54px;
-  }
-
-  .turn-pair {
-    grid-template-columns: minmax(0, 1fr);
+    width: 52px;
+    height: 52px;
   }
 }
