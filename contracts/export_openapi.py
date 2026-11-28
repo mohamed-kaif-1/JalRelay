@@ -219,7 +219,10 @@ def build_openapi() -> dict:
 
 
 def _response(status: int, schema: dict) -> dict:
-    return {"description": HTTPStatus(status).phrase, "content": {JSON: {"schema": schema}}}
+    # Python 3.13 updated these phrases. Keep generated OpenAPI stable across hosts.
+    phrases = {413: "Content Too Large", 422: "Unprocessable Content"}
+    description = phrases.get(status, HTTPStatus(status).phrase)
+    return {"description": description, "content": {JSON: {"schema": schema}}}
 
 
 def _parameters(operation: Operation) -> list[dict]:
