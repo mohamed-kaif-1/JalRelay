@@ -1,0 +1,33 @@
+@'
+
+# Developer build kits
+
+# Developer implementation kits
+/JalRelay_Developer_1_Kit/
+/JalRelay_Developer_2_Kit/
+JalRelay_Developer_*.zip
+'@ | Add-Content .gitignore
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Build outputs
+dist/
+build/
+.next/
+coverage/
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+'@ | Add-Content .gitignore
