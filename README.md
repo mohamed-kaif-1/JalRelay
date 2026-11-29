@@ -322,7 +322,7 @@ docker compose --profile dev run --rm dev python -m ruff format --check app test
 
 ## 14 Team and Credits
 
-Built by **Team Cache** for the **Wispr Flow x Scaler** hackathon:
+Built by **Team Cache You ** for the **Wispr Flow x Scaler** hackathon:
 
 - **Mohamed Kaif** ([`@mohamed-kaif-1`](https://github.com/mohamed-kaif-1))
 - **Mohammed Aasim** ([`@Aasim-T`](https://github.com/Aasim-T))
