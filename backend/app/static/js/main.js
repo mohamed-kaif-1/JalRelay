@@ -123,7 +123,14 @@ function applySession(sessionRes) {
   state.actors = s.actors;
   state.activeActor = s.active_actor;
   state.csrfToken = s.csrf_token;
-  state.capabilities = s.provider_capabilities;
+  const raw = s.provider_capabilities || {};
+  state.capabilities = {
+    transcription: Boolean(raw.transcription ?? raw.stt),
+    extraction: Boolean(raw.extraction),
+    synthesis: Boolean(raw.synthesis ?? raw.tts),
+    stt: Boolean(raw.stt ?? raw.transcription),
+    tts: Boolean(raw.tts ?? raw.synthesis),
+  };
   renderActors();
 }
 
@@ -249,6 +256,7 @@ async function bootstrap() {
     await reloadReports();
     applyLanguageUi();
     updateNavPill();
+    window.state = state;
   } catch (err) {
     globalBanner.textContent = `Startup failed: ${err.message}`;
     globalBanner.hidden = false;

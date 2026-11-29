@@ -45,7 +45,7 @@ def format_ist(iso_ts: str | None) -> str:
     if not iso_ts:
         return "not set"
     try:
-        dt = datetime.fromisoformat(str(iso_ts).replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(str(iso_ts))
         if dt.tzinfo is None:
             return str(iso_ts)
         return dt.astimezone(IST_ZONE).strftime("%Y-%m-%d %H:%M IST")
@@ -69,9 +69,7 @@ class JalRelayPresenter:
             path = base / f"{lang}.json"
             self._catalog[lang] = json.loads(path.read_text(encoding="utf-8"))
 
-    def render_reply(
-        self, message_key: str, values: dict[str, Any], language: Language
-    ) -> Reply:
+    def render_reply(self, message_key: str, values: dict[str, Any], language: Language) -> Reply:
         lang: Language = language if language in self._catalog else "en"
         templates = self._catalog[lang]
         entry = templates.get(message_key) or self._catalog["en"].get(

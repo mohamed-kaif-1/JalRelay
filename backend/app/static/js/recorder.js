@@ -1,3 +1,5 @@
+import { convertBlobToWav, encodePcmToWav } from "./wav.js";
+
 const MAX_SECONDS = 25;
 const MAX_BYTES = 5 * 1024 * 1024;
 const PREFERRED_MIMES = [
@@ -27,13 +29,20 @@ export function createRecorderController({ onTick, onMaxReached, onStatus, onAud
   let audioCtx = null;
   let analyser = null;
   let sourceNode = null;
+  let pcmProcessor = null;
+  let pcmChunks = [];
+  let recordingSampleRate = 16000;
 
   function teardownAnalyser() {
     try {
+      if (pcmProcessor) {
+        pcmProcessor.disconnect();
+      }
       sourceNode?.disconnect();
     } catch {
       // Ignore disconnect errors during teardown
     }
+    pcmProcessor = null;
     sourceNode = null;
     analyser = null;
     if (audioCtx) {
@@ -59,11 +68,25 @@ export function createRecorderController({ onTick, onMaxReached, onStatus, onAud
       if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
         audioCtx.resume().catch(() => {});
       }
+      recordingSampleRate = audioCtx.sampleRate || 16000;
       sourceNode = audioCtx.createMediaStreamSource(mediaStream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
       analyser.smoothingTimeConstant = 0.8;
       sourceNode.connect(analyser);
+
+      if (typeof audioCtx.createScriptProcessor === "function") {
+        pcmProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+        pcmChunks = [];
+        pcmProcessor.onaudioprocess = (e) => {
+          if (!recorder || recorder.state !== "recording") return;
+          const input = e.inputBuffer.getChannelData(0);
+          pcmChunks.push(new Float32Array(input));
+        };
+        sourceNode.connect(pcmProcessor);
+        pcmProcessor.connect(audioCtx.destination);
+      }
+
       onAudioData?.(analyser);
     } catch {
       teardownAnalyser();
@@ -85,14 +108,25 @@ export function createRecorderController({ onTick, onMaxReached, onStatus, onAud
 
   async function start() {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      cleanupStream();
       throw new Error("MIC_UNSUPPORTED");
     }
     const mime = detectSupportedMime();
-    if (mime === null) throw new Error("MIC_UNSUPPORTED");
+    if (mime === null) {
+      cleanupStream();
+      throw new Error("MIC_UNSUPPORTED");
+    }
 
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      cleanupStream();
+      throw err;
+    }
+
     setupAnalyser(stream);
     chunks = [];
+    pcmChunks = [];
     cancelled = false;
     seconds = 0;
     const options = mime ? { mimeType: mime } : {};
@@ -123,19 +157,35 @@ export function createRecorderController({ onTick, onMaxReached, onStatus, onAud
         resolve(null);
         return;
       }
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: activeMime });
+      recorder.onstop = async () => {
+        const rawBlob = new Blob(chunks, { type: activeMime });
+        const capturedPcm = pcmChunks;
+        const sRate = recordingSampleRate;
+        const currentCtx = audioCtx;
         chunks = [];
+        pcmChunks = [];
         cleanupStream();
         if (cancelled) {
           resolve(null);
           return;
         }
-        if (blob.size > MAX_BYTES) {
+        let finalBlob = null;
+        let finalMime = "audio/wav";
+        if (capturedPcm.length > 0 && sRate) {
+          finalBlob = encodePcmToWav(capturedPcm, sRate);
+        } else if (rawBlob.size > 0) {
+          finalBlob = await convertBlobToWav(rawBlob, currentCtx);
+          finalMime = finalBlob.type || "audio/wav";
+        }
+        if (!finalBlob || finalBlob.size === 0) {
+          resolve(null);
+          return;
+        }
+        if (finalBlob.size > MAX_BYTES) {
           reject(new Error("AUDIO_TOO_LARGE"));
           return;
         }
-        resolve({ blob, mimeType: activeMime, seconds });
+        resolve({ blob: finalBlob, mimeType: finalMime, seconds });
       };
       recorder.stop();
     });
@@ -144,8 +194,13 @@ export function createRecorderController({ onTick, onMaxReached, onStatus, onAud
   function cancel() {
     cancelled = true;
     chunks = [];
+    pcmChunks = [];
     if (recorder && recorder.state !== "inactive") {
-      recorder.stop();
+      try {
+        recorder.stop();
+      } catch {
+        cleanupStream();
+      }
     } else {
       cleanupStream();
     }

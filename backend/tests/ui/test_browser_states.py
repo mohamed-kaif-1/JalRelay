@@ -23,7 +23,7 @@ def _free_port() -> int:
 
 
 @pytest.fixture()
-def mock_server_url() -> Generator[str, None, None]:
+def mock_server_url() -> Generator[str]:
     port = _free_port()
     app = create_mock_app(no_key=False)
     config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
@@ -75,15 +75,20 @@ def test_no_key_typed_recovery_leading_zero_and_edit_invalidation(mock_server_ur
         page.locator("#btn-open-confirm").click()
         expect(page.locator("#btn-submit-button")).to_be_enabled()
         page.locator("#btn-submit-button").click()
-        expect(page.locator("#receipt-banner")).to_contain_text(re.compile("submitted", re.I))
+        expect(page.locator("#receipt-banner")).to_contain_text(
+            re.compile("submitted", re.IGNORECASE)
+        )
         browser.close()
 
 
 def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url: str) -> None:
-    httpx.post(f"{mock_server_url}/api/v1/__mock__/configure", json={"reset": True, "no_key": False})
+    httpx.post(
+        f"{mock_server_url}/api/v1/__mock__/configure", json={"reset": True, "no_key": False}
+    )
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page: Page = browser.new_page(viewport={"width": 1440, "height": 900})
+
         # Intercept voice turn with xss_transcript mock mode header
         def inject_xss(route):
             headers = dict(route.request.headers)
@@ -104,9 +109,11 @@ def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url:
         page.unroute("**/api/v1/reports/*/turns")
         page.route(
             "**/api/v1/reports/*",
-            lambda r: r.continue_(headers={**r.request.headers, "x-mock-mode": "stale_version"})
-            if r.request.method == "PATCH"
-            else r.continue_(),
+            lambda r: (
+                r.continue_(headers={**r.request.headers, "x-mock-mode": "stale_version"})
+                if r.request.method == "PATCH"
+                else r.continue_()
+            ),
         )
         page.locator("#field-sample-id").fill("0088")
         page.locator("#btn-save-draft").click()
@@ -125,7 +132,9 @@ def test_xss_transcript_safety_and_stale_reload_and_role_switch(mock_server_url:
         expect(page.locator("#review-reason-error")).not_to_be_empty()
         page.locator("#review-reason").fill("Clarify field reading")
         page.locator("#btn-request-info").click()
-        expect(page.locator("#review-status-banner")).to_contain_text(re.compile("needs information", re.I))
+        expect(page.locator("#review-status-banner")).to_contain_text(
+            re.compile("needs information", re.IGNORECASE)
+        )
         browser.close()
 
 
@@ -178,7 +187,9 @@ def test_delayed_receipt_retry_reuses_request_id_and_responsive_viewports(
 
 
 def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) -> None:
-    httpx.post(f"{mock_server_url}/api/v1/__mock__/configure", json={"reset": True, "no_key": False})
+    httpx.post(
+        f"{mock_server_url}/api/v1/__mock__/configure", json={"reset": True, "no_key": False}
+    )
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page: Page = browser.new_page(viewport={"width": 720, "height": 900})
@@ -191,7 +202,12 @@ def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) ->
         expect(page.locator("#field-sample-id")).to_have_value("0072")
         page.evaluate("window.__jalrelayTestUploadTurn && window.__jalrelayTestUploadTurn()")
         page.locator("#clarification-box").wait_for(state="visible")
-        page.locator("#clarify-options button", has_text="School Entrance Tap").click()
+        with page.expect_response(
+            lambda r: (
+                "/api/v1/reports/" in r.url and r.request.method == "PATCH" and r.status == 200
+            )
+        ):
+            page.locator("#clarify-options button", has_text="School Entrance Tap").click()
         expect(page.locator("#field-source")).to_have_value("src_school_entrance")
 
         # TTS failure keeps visible text and shows fallback note
@@ -207,13 +223,17 @@ def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) ->
         # Switch language to Tamil -> verify document lang and zero horizontal overflow
         page.locator("#lang-select").select_option("ta")
         assert page.evaluate("document.documentElement.lang") == "ta"
-        assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        assert page.evaluate(
+            "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+        )
 
         # Lookup none and multiple matches
         page.locator("#tab-lookup").click()
         page.locator("#lookup-sample-id").fill("9999")
         page.locator("#btn-lookup").click()
-        expect(page.locator("#lookup-reply-text")).to_contain_text(re.compile("no matching", re.I))
+        expect(page.locator("#lookup-reply-text")).to_contain_text(
+            re.compile("no matching", re.IGNORECASE)
+        )
 
         page.locator("#lookup-sample-id").fill("0072")
         page.locator("#btn-lookup").click()

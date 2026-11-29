@@ -155,7 +155,9 @@ def create_mock_app(*, no_key: bool | None = None) -> FastAPI:
             return err_json(
                 409, "INVALID_STATE", "Report is not editable in its current state.", req_id
             )
-        if (x_mock_mode or "").lower() == "stale_version" or body.get("expected_version") != rep["version"]:
+        if (x_mock_mode or "").lower() == "stale_version" or body.get("expected_version") != rep[
+            "version"
+        ]:
             return err_json(
                 409, "STALE_VERSION", "Report changed on server; reload latest data.", req_id
             )
@@ -194,7 +196,9 @@ def create_mock_app(*, no_key: bool | None = None) -> FastAPI:
             if c_dt and o_dt and o_dt < c_dt:
                 field_errors["observed_at"] = "Observation time cannot be before collection time."
         if field_errors:
-            return err_json(422, "VALIDATION_ERROR", "Validation failed.", req_id, field_errors=field_errors)
+            return err_json(
+                422, "VALIDATION_ERROR", "Validation failed.", req_id, field_errors=field_errors
+            )
 
         rep["fields"] = candidate
         rep["missing_fields"] = compute_missing_fields(candidate)

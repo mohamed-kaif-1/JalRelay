@@ -41,7 +41,7 @@ export function createConfirmView(api, recorder, { onSubmitted }) {
     summaryText.textContent = conf.summary.display_text;
     renderReplyAudio(audioEl, null, conf.summary);
     phrasesNote.textContent = UI_COPY[state.language].affirmations;
-    btnVoice.disabled = !state.capabilities?.stt;
+    btnVoice.disabled = !(state.capabilities?.transcription || state.capabilities?.stt);
   }
 
   async function openConfirmation() {
@@ -136,7 +136,8 @@ export function createConfirmView(api, recorder, { onSubmitted }) {
     btnVoice.hidden = false;
     if (!rec || !state.currentReport || !state.confirmation) return;
     const fd = new FormData();
-    fd.append("audio", rec.blob, "confirm.webm");
+    const isWav = rec.blob?.type?.includes("wav") || rec.mimeType?.includes("wav");
+    fd.append("audio", rec.blob, isWav ? "confirm.wav" : "confirm.webm");
     fd.append("token", state.confirmation.token);
     fd.append("expected_version", String(state.currentReport.version));
     fd.append("request_id", newRequestId());

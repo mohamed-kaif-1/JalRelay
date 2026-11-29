@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, Header, Request, UploadFile
@@ -22,7 +22,7 @@ from tests.support.mock_state import (
 
 def parse_iso(ts: str) -> datetime | None:
     try:
-        return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        return datetime.fromisoformat(ts)
     except ValueError:
         return None
 
@@ -58,10 +58,10 @@ def build_report_router(store: MockStore) -> APIRouter:
     @router.post("/reports/{report_id}/turns")
     async def voice_turn(
         report_id: str,
-        language: str = Form("en"),
+        audio: Annotated[UploadFile, File(...)],
         expected_version: int = Form(...),
         request_id: str = Form(...),
-        audio: UploadFile = File(...),
+        language: str = Form("en"),
         x_csrf_token: str | None = Header(default=None),
         x_mock_mode: str | None = Header(default=None),
     ) -> JSONResponse:
@@ -75,7 +75,9 @@ def build_report_router(store: MockStore) -> APIRouter:
         if len(raw_audio) > 5 * 1024 * 1024:
             return err_json(413, "AUDIO_TOO_LARGE", "Recording exceeds 5 MiB limit.", request_id)
         if store.no_key or mode == "no_key":
-            return err_json(503, "KEY_NOT_SET", "Voice provider keys are not configured.", request_id)
+            return err_json(
+                503, "KEY_NOT_SET", "Voice provider keys are not configured.", request_id
+            )
         if mode == "quota":
             return err_json(429, "USAGE_LIMIT", "Provider usage limit reached.", request_id)
         if mode == "timeout":
@@ -94,7 +96,9 @@ def build_report_router(store: MockStore) -> APIRouter:
             rep["fields"]["sample_id"] = "0072"
             rep["fields"]["appearance"] = "blackened"
         elif mode == "ambiguity":
-            transcript = "School tap sample 0072 yesterday morning 7 am observed today 8 am blackened"
+            transcript = (
+                "School tap sample 0072 yesterday morning 7 am observed today 8 am blackened"
+            )
             rep["fields"]["sample_id"] = "0072"
             rep["fields"]["appearance"] = "blackened"
             rep["fields"]["collected_at"] = "2026-11-27T01:30:00Z"
@@ -154,7 +158,9 @@ def build_report_router(store: MockStore) -> APIRouter:
         if not rep or not store.can_access(rep):
             return err_json(404, "NOT_FOUND", "Report not found.", req_id)
         if body.get("expected_version") != rep["version"]:
-            return err_json(409, "STALE_VERSION", "Report changed; reload before confirming.", req_id)
+            return err_json(
+                409, "STALE_VERSION", "Report changed; reload before confirming.", req_id
+            )
         if rep["missing_fields"]:
             return err_json(
                 422, "VALIDATION_ERROR", "Complete all required fields before confirmation.", req_id
@@ -222,10 +228,15 @@ def build_report_router(store: MockStore) -> APIRouter:
             )
         if method == "voice":
             if store.no_key or _mode(x_mock_mode) == "no_key":
-                return err_json(503, "KEY_NOT_SET", "Voice provider keys are not configured.", req_id)
+                return err_json(
+                    503, "KEY_NOT_SET", "Voice provider keys are not configured.", req_id
+                )
             if normalize_affirmation(spoken_text) not in VOICE_AFFIRMATIONS:
                 return err_json(
-                    409, "CONFIRMATION_INVALID", "Spoken phrase was not an exact confirmation.", req_id
+                    409,
+                    "CONFIRMATION_INVALID",
+                    "Spoken phrase was not an exact confirmation.",
+                    req_id,
                 )
 
         prev_state = rep["state"]
@@ -273,7 +284,9 @@ def build_report_router(store: MockStore) -> APIRouter:
         if not rep or not store.can_access(rep):
             return err_json(404, "NOT_FOUND", "Report not found.", req_id)
         if body.get("expected_version") != rep["version"]:
-            return err_json(409, "STALE_VERSION", "Report changed; reload before reviewing.", req_id)
+            return err_json(
+                409, "STALE_VERSION", "Report changed; reload before reviewing.", req_id
+            )
         if rep["state"] != "submitted":
             return err_json(409, "INVALID_STATE", "Only submitted reports can be reviewed.", req_id)
 
@@ -334,25 +347,23 @@ def build_report_router(store: MockStore) -> APIRouter:
         ]
         kind = "none" if not matches else ("one" if len(matches) == 1 else "multiple")
         lang = str(body.get("language") or "en")
-        msg = (
-            f"No matching report found for {sample_id or report_id}."
-            if kind == "none"
-            else (
-                f"Found {len(matches)} matching reports."
-                if kind == "multiple"
-                else f"Report {matches[0]['report_id']} is {matches[0]['state']}."
-            )
-        )
+        msgs = {
+            "none": f"No matching report found for {sample_id or report_id}.",
+            "multiple": f"Found {len(matches)} matching reports.",
+        }
+        msg = msgs.get(kind) or f"Report {matches[0]['report_id']} is {matches[0]['state']}."
         reply = build_reply(
             f"lookup_{kind}", lang, msg, tts_fail=_mode(x_mock_mode) == "tts_fail" or store.no_key
         )
-        return JSONResponse(content=envelope({"kind": kind, "matches": matches, "reply": reply}, req_id))
+        return JSONResponse(
+            content=envelope({"kind": kind, "matches": matches, "reply": reply}, req_id)
+        )
 
     @router.post("/lookup/turns")
     async def lookup_voice_turn(
-        language: str = Form("en"),
+        audio: Annotated[UploadFile, File(...)],
         request_id: str = Form(...),
-        audio: UploadFile = File(...),
+        language: str = Form("en"),
         x_csrf_token: str | None = Header(default=None),
         x_mock_mode: str | None = Header(default=None),
     ) -> JSONResponse:
@@ -360,7 +371,9 @@ def build_report_router(store: MockStore) -> APIRouter:
             return err
         await audio.read()
         if store.no_key or _mode(x_mock_mode) == "no_key":
-            return err_json(503, "KEY_NOT_SET", "Voice provider keys are not configured.", request_id)
+            return err_json(
+                503, "KEY_NOT_SET", "Voice provider keys are not configured.", request_id
+            )
         matches = [
             store.public_report(r)
             for r in store.reports.values()
@@ -370,16 +383,12 @@ def build_report_router(store: MockStore) -> APIRouter:
         reply = build_reply(
             f"lookup_{kind}", language, f"Sample 0072 lookup returned {len(matches)} match(es)."
         )
-        return JSONResponse(
-            content=envelope(
-                {
-                    "kind": kind,
-                    "matches": matches,
-                    "reply": reply,
-                    "transcript": "What happened to sample 0072?",
-                },
-                request_id,
-            )
-        )
+        body = {
+            "kind": kind,
+            "matches": matches,
+            "reply": reply,
+            "transcript": "What happened to sample 0072?",
+        }
+        return JSONResponse(content=envelope(body, request_id))
 
     return router

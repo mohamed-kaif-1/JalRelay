@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 
@@ -19,34 +20,42 @@ def _make_client(handler, *, api_key: str = "secret-sarvam-key-do-not-leak") -> 
     return SarvamClient(api_key=api_key, http_client=http_client)
 
 
-@pytest.mark.asyncio
-async def test_missing_api_key_raises_key_not_set() -> None:
+def test_missing_api_key_raises_key_not_set() -> None:
     client = _make_client(lambda req: httpx.Response(200), api_key="")
     with pytest.raises(VoiceGatewayError) as exc:
-        await client.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en")
+        asyncio.run(client.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en"))
     assert exc.value.code == "KEY_NOT_SET"
     assert exc.value.status_code == 503
 
     with pytest.raises(VoiceGatewayError) as exc_tts:
-        await client.synthesize("Hello", "en")
+        asyncio.run(client.synthesize("Hello", "en"))
     assert exc_tts.value.code == "KEY_NOT_SET"
 
 
-@pytest.mark.asyncio
-async def test_transcribe_success_and_tanglish_mode_mapping() -> None:
+def test_transcribe_success_and_tanglish_mode_mapping() -> None:
     captured: list[tuple[str, str, bytes]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        captured.append((str(request.url), request.headers.get("api-subscription-key", ""), request.content))
+        captured.append(
+            (str(request.url), request.headers.get("api-subscription-key", ""), request.content)
+        )
         return httpx.Response(
             200,
-            json={"request_id": "req-sarvam-1", "transcript": "Sample 0072 blackened", "language_code": "ta-IN"},
+            json={
+                "request_id": "req-sarvam-1",
+                "transcript": "Sample 0072 blackened",
+                "language_code": "ta-IN",
+            },
         )
 
     client = _make_client(handler)
-    res = await client.transcribe(
-        AudioInput(content=b"RIFFfake", mime_type="audio/webm;codecs=opus", filename="clip.webm"),
-        "tanglish",
+    res = asyncio.run(
+        client.transcribe(
+            AudioInput(
+                content=b"RIFFfake", mime_type="audio/webm;codecs=opus", filename="clip.webm"
+            ),
+            "tanglish",
+        )
     )
     assert res.text == "Sample 0072 blackened"
     assert res.usage.provider == "sarvam"
@@ -56,8 +65,7 @@ async def test_transcribe_success_and_tanglish_mode_mapping() -> None:
     assert b"translit" in captured[0][2] or b"codemix" in captured[0][2]
 
 
-@pytest.mark.asyncio
-async def test_transcribe_rejects_oversized_and_empty_audio_before_http() -> None:
+def test_transcribe_rejects_oversized_and_empty_audio_before_http() -> None:
     called = False
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -67,44 +75,46 @@ async def test_transcribe_rejects_oversized_and_empty_audio_before_http() -> Non
 
     client = _make_client(handler)
     with pytest.raises(VoiceGatewayError) as big:
-        await client.transcribe(AudioInput(content=b"x" * (5 * 1024 * 1024 + 1), mime_type="audio/webm"), "en")
+        asyncio.run(
+            client.transcribe(
+                AudioInput(content=b"x" * (5 * 1024 * 1024 + 1), mime_type="audio/webm"), "en"
+            )
+        )
     assert big.value.code == "AUDIO_TOO_LARGE"
     assert big.value.status_code == 413
     assert not called
 
     with pytest.raises(VoiceGatewayError) as empty:
-        await client.transcribe(AudioInput(content=b"", mime_type="audio/webm"), "en")
+        asyncio.run(client.transcribe(AudioInput(content=b"", mime_type="audio/webm"), "en"))
     assert empty.value.code == "VALIDATION_ERROR"
     assert empty.value.status_code == 422
     assert not called
 
 
-@pytest.mark.asyncio
-async def test_transcribe_timeout_quota_malformed_and_no_secret_leak() -> None:
+def test_transcribe_timeout_quota_malformed_and_no_secret_leak() -> None:
     def timeout_handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("timed out with secret-sarvam-key-do-not-leak")
 
     c_timeout = _make_client(timeout_handler)
     with pytest.raises(VoiceGatewayError) as exc_to:
-        await c_timeout.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en")
+        asyncio.run(c_timeout.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en"))
     assert exc_to.value.code == "PROVIDER_TIMEOUT"
     assert exc_to.value.status_code == 504
     assert "secret-sarvam-key-do-not-leak" not in str(exc_to.value)
 
     c_quota = _make_client(lambda req: httpx.Response(429, json={"error": "rate limit"}))
     with pytest.raises(VoiceGatewayError) as exc_q:
-        await c_quota.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en")
+        asyncio.run(c_quota.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en"))
     assert exc_q.value.code == "USAGE_LIMIT"
     assert exc_q.value.status_code == 429
 
     c_bad = _make_client(lambda req: httpx.Response(200, json={"unexpected": 1}))
     with pytest.raises(VoiceGatewayError) as exc_bad:
-        await c_bad.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en")
+        asyncio.run(c_bad.transcribe(AudioInput(content=b"abc", mime_type="audio/webm"), "en"))
     assert exc_bad.value.code == "PROVIDER_UNAVAILABLE"
 
 
-@pytest.mark.asyncio
-async def test_synthesize_requests_mp3_bulbul_v3_ishita() -> None:
+def test_synthesize_requests_mp3_bulbul_v3_ishita() -> None:
     seen_body: dict = {}
     audio_bytes = b"ID3fake-mp3-data"
 
@@ -117,7 +127,7 @@ async def test_synthesize_requests_mp3_bulbul_v3_ishita() -> None:
         )
 
     client = _make_client(handler)
-    out = await client.synthesize("Sample 0072 updated.", "tanglish")
+    out = asyncio.run(client.synthesize("Sample 0072 updated.", "tanglish"))
     assert seen_body["model"] == "bulbul:v3"
     assert seen_body["speaker"] == "ishita"
     assert seen_body["output_audio_codec"] == "mp3"
