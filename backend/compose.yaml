@@ -1,0 +1,40 @@
+name: jalrelay
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - JALRELAY_DATABASE_PATH
+      - JALRELAY_ORIGIN
+      - JALRELAY_TIMEZONE
+      - SARVAM_API_KEY
+      - GEMINI_API_KEY
+      - SARVAM_STT_MODEL
+      - SARVAM_TTS_MODEL
+      - SARVAM_TTS_VOICE
+      - GEMINI_MODEL
+      - PROVIDER_TIMEOUT_SECONDS
+      - MAX_AUDIO_BYTES
+      - MAX_AUDIO_SECONDS
+      - MAX_PROVIDER_CALLS_PER_SESSION
+      - MAX_PROVIDER_CALLS_PER_DAY
+      - LOG_LEVEL
+    volumes:
+      - jalrelay-data:/data
+
+  dev:
+    build:
+      context: .
+      target: dev
+    profiles: [dev]
+    volumes:
+      - .:/work
+    ports:
+      - "127.0.0.1:3001:3001"
+
+volumes:
+  jalrelay-data:

@@ -1,0 +1,48 @@
+{
+  "data": {
+    "kind": "one",
+    "matches": [
+      {
+        "report_id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "volunteer-1",
+        "coordinator_id": "coordinator",
+        "version": 7,
+        "state": "accepted",
+        "fields": {
+          "source_id": "school-tap-east",
+          "sample_id": "0072",
+          "test_type": "h2s_observation",
+          "collected_at": "2026-11-27T01:30:00Z",
+          "observed_at": "2026-11-28T06:05:00Z",
+          "appearance": "unclear"
+        },
+        "missing_fields": [],
+        "submission_round": 2,
+        "created_at": "2026-11-28T07:01:00Z",
+        "updated_at": "2026-11-28T07:07:00Z",
+        "latest_event": {
+          "event_id": "00000000-0000-4000-8000-000000000107",
+          "actor_id": "coordinator",
+          "actor_name": "Meena",
+          "action": "accept",
+          "occurred_at": "2026-11-28T07:07:00Z",
+          "previous_state": "submitted",
+          "new_state": "accepted",
+          "reason": null,
+          "submission_round": 2
+        }
+      }
+    ],
+    "reply": {
+      "message_key": "lookup_one",
+      "display_text": "Report for sample 0072 was accepted by Meena at 12:37 PM IST.",
+      "speech_text": "Report for sample 0072 was accepted by Meena at 12:37 PM IST.",
+      "language": "en",
+      "audio_base64": null,
+      "audio_mime": null,
+      "speech_status": "not_requested"
+    }
+  },
+  "request_id": "00000000-0000-4000-8000-000000000210",
+  "contract_version": "1.0.0"
+}

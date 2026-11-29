@@ -1,0 +1,14 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Check the highlighted fields.",
+    "field_errors": {
+      "fields.observed_at": [
+        "Observation cannot precede collection."
+      ]
+    },
+    "retryable": false
+  },
+  "request_id": "00000000-0000-4000-8000-000000000216",
+  "contract_version": "1.0.0"
+}

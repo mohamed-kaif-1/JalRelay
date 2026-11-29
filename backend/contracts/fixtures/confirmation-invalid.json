@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "CONFIRMATION_INVALID",
+    "message": "Request a new confirmation for this version.",
+    "field_errors": {},
+    "retryable": false
+  },
+  "request_id": "00000000-0000-4000-8000-000000000214",
+  "contract_version": "1.0.0"
+}

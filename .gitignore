@@ -1,22 +1,21 @@
-@'
-
-# Developer build kits
-
 # Developer implementation kits
 /JalRelay_Developer_1_Kit/
 /JalRelay_Developer_2_Kit/
 JalRelay_Developer_*.zip
-'@ | Add-Content .gitignore
+
 # Environment and secrets
 .env
 .env.*
 !.env.example
+.envrc
 
 # Dependencies
 node_modules/
 .venv/
 venv/
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 
 # Build outputs
 dist/
@@ -27,7 +26,17 @@ coverage/
 # Logs
 *.log
 
+# Local data and test artifacts
+*.sqlite3*
+*.db
+*.db-*
+/artifacts/
+/recordings/
+/backend/artifacts/
+/backend/recordings/
+test-results/
+playwright-report/
+
 # System files
 .DS_Store
 Thumbs.db
-'@ | Add-Content .gitignore

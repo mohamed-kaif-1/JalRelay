@@ -1,0 +1,17 @@
+{
+  "data": {
+    "kind": "none",
+    "matches": [],
+    "reply": {
+      "message_key": "lookup_none",
+      "display_text": "No visible report matches the requested identifier.",
+      "speech_text": "No visible report matches the requested identifier.",
+      "language": "en",
+      "audio_base64": null,
+      "audio_mime": null,
+      "speech_status": "not_requested"
+    }
+  },
+  "request_id": "00000000-0000-4000-8000-000000000209",
+  "contract_version": "1.0.0"
+}

@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "REQUEST_ID_REUSED",
+    "message": "This request ID was used with a different payload.",
+    "field_errors": {},
+    "retryable": false
+  },
+  "request_id": "00000000-0000-4000-8000-000000000215",
+  "contract_version": "1.0.0"
+}

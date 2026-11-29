@@ -1,0 +1,52 @@
+{
+  "data": {
+    "transcript": "The sample number is 0072.",
+    "report": {
+      "report_id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "volunteer-1",
+      "coordinator_id": null,
+      "version": 2,
+      "state": "draft",
+      "fields": {
+        "source_id": null,
+        "sample_id": "0072",
+        "test_type": "h2s_observation",
+        "collected_at": null,
+        "observed_at": null,
+        "appearance": null
+      },
+      "missing_fields": [
+        "source_id",
+        "collected_at",
+        "observed_at",
+        "appearance"
+      ],
+      "submission_round": 0,
+      "created_at": "2026-11-28T07:01:00Z",
+      "updated_at": "2026-11-28T07:02:00Z",
+      "latest_event": {
+        "event_id": "00000000-0000-4000-8000-000000000102",
+        "actor_id": "volunteer-1",
+        "actor_name": "Arun",
+        "action": "updated",
+        "occurred_at": "2026-11-28T07:02:00Z",
+        "previous_state": "draft",
+        "new_state": "draft",
+        "reason": null,
+        "submission_round": 0
+      }
+    },
+    "issues": [],
+    "reply": {
+      "message_key": "draft_updated",
+      "display_text": "Sample 0072 was saved.",
+      "speech_text": "Sample 0072 was saved.",
+      "language": "en",
+      "audio_base64": null,
+      "audio_mime": null,
+      "speech_status": "unavailable"
+    }
+  },
+  "request_id": "00000000-0000-4000-8000-000000000219",
+  "contract_version": "1.0.0"
+}
