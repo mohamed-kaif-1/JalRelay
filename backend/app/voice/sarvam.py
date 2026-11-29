@@ -66,7 +66,8 @@ class SarvamClient:
             raise VoiceGatewayError("VALIDATION_ERROR", "Audio recording is empty.", 422)
         if len(audio.content) > MAX_AUDIO_BYTES:
             raise VoiceGatewayError("AUDIO_TOO_LARGE", "Audio exceeds 5 MiB limit.", 413)
-        base_mime = _normalize_mime(audio.mime_type)
+        audio_mime = getattr(audio, "mime", getattr(audio, "mime_type", ""))
+        base_mime = _normalize_mime(audio_mime)
         if base_mime and base_mime not in ALLOWED_MIME_PREFIXES:
             raise VoiceGatewayError("VALIDATION_ERROR", f"Unsupported audio format: {base_mime}.", 422)
 
