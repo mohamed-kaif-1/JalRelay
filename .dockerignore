@@ -1,0 +1,16 @@
+.git
+.github
+JalRelay_Developer_*
+**/.env*
+**/*.sqlite3*
+**/*.db
+**/*.db-*
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+**/node_modules
+artifacts
+recordings
+test-results
+tests

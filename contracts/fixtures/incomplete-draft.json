@@ -1,0 +1,30 @@
+{
+  "data": {
+    "report_id": "00000000-0000-4000-8000-000000000001",
+    "owner_id": "volunteer-1",
+    "coordinator_id": null,
+    "version": 1,
+    "state": "draft",
+    "fields": {
+      "source_id": null,
+      "sample_id": null,
+      "test_type": "h2s_observation",
+      "collected_at": null,
+      "observed_at": null,
+      "appearance": null
+    },
+    "missing_fields": [
+      "source_id",
+      "sample_id",
+      "collected_at",
+      "observed_at",
+      "appearance"
+    ],
+    "submission_round": 0,
+    "created_at": "2026-11-28T07:01:00Z",
+    "updated_at": "2026-11-28T07:01:00Z",
+    "latest_event": null
+  },
+  "request_id": "00000000-0000-4000-8000-000000000202",
+  "contract_version": "1.0.0"
+}

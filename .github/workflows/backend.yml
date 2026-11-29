@@ -1,0 +1,76 @@
+name: Backend Docker
+
+on:
+  push:
+    branches: [dev/backend]
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Docker verification
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify Docker
+        run: |
+          docker version
+          docker compose version
+          git diff --check HEAD^ HEAD
+      - name: Build both images
+        run: |
+          docker compose config --quiet
+          docker compose --profile dev build dev
+          docker compose build app
+      - name: Check dependencies and imports
+        run: |
+          docker compose --profile dev run --rm dev python -m pip check
+          docker compose run --rm --no-deps app python -m pip check
+          docker compose run --rm --no-deps app python -c 'import app.contracts, app.main'
+          docker compose --profile dev run --rm -T dev python - <<'PY'
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as playwright:
+              playwright.chromium.launch().close()
+          PY
+      - name: Verify source size
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from subprocess import check_output
+
+          sources = check_output(
+              ["git", "ls-files", "-z", "--", "*.py", "*.sql", "*.js", "*.css", "*.html"]
+          ).decode().strip("\0").split("\0")
+          long = [name for name in sources if len(Path(name).read_text(encoding="utf-8").splitlines()) > 400]
+          if long:
+              raise SystemExit(f"Source files exceed 400 lines: {', '.join(long)}")
+          PY
+      - name: Run backend tests and lint
+        run: |
+          docker compose --profile dev run --rm dev python -m pytest -q -m 'not live and not e2e'
+          docker compose --profile dev run --rm dev python -m ruff check app tests ci contracts
+          docker compose --profile dev run --rm dev python -m ruff format --check app tests ci contracts
+      - name: Verify key-free runtime
+        run: |
+          unset SARVAM_API_KEY GEMINI_API_KEY
+          test ! -f .env
+          docker compose up -d --wait --wait-timeout 90 app
+          curl --fail --silent --show-error http://localhost:3000/healthz
+          curl --fail --silent --show-error http://localhost:3000/ | grep -F 'JalRelay'
+          docker compose exec -T app sh -c 'test "$(id -u)" -ne 0 && test -w /data'
+          docker compose exec -T app python - <<'PY'
+          from importlib.util import find_spec
+          from pathlib import Path
+
+          assert all(find_spec(name) is None for name in ("pytest", "ruff", "playwright"))
+          assert all(not Path(name).exists() for name in (".env", "tests", "recordings"))
+          PY
+          python ci/verify_runtime.py
+      - name: Stop isolated CI services
+        if: always()
+        run: docker compose down
