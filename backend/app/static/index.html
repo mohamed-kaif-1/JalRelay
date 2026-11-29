@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/static/css/tokens.css" />
   <link rel="stylesheet" href="/static/css/base.css" />
   <link rel="stylesheet" href="/static/css/layout.css" />
+  <link rel="stylesheet" href="/static/css/header-nav.css" />
+  <link rel="stylesheet" href="/static/css/voice-orb.css" />
   <link rel="stylesheet" href="/static/css/components.css" />
 </head>
 <body>
@@ -16,30 +18,51 @@
   <header class="topbar">
     <div class="app-container topbar-inner">
       <div class="topbar-left">
-        <div class="brand-group">
-          <a class="wordmark" href="#main-workspace">
-            <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2.5C7.8 8 5.5 11.4 5.5 14.7a6.5 6.5 0 0 0 13 0C18.5 11.4 16.2 8 12 2.5Z" fill="#E14B32" fill-opacity="0.14" stroke="#E14B32" stroke-width="2" />
-              <path d="M9.4 15.4a3 3 0 0 0 3.2 2.6" stroke="#2A3B8F" stroke-width="2" stroke-linecap="round" />
-            </svg>
-            <span>JalRelay</span>
-          </a>
-          <span id="env-badge" class="badge badge--mock">Synthetic Demo</span>
-        </div>
-        <nav class="nav-tabs" role="tablist" aria-label="Workspace views">
-          <button id="tab-report" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="view-report">Report</button>
-          <button id="tab-lookup" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-lookup">Lookup</button>
-          <button id="tab-review" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-review">Review</button>
-        </nav>
+        <a class="wordmark" href="#main-workspace" aria-label="JalRelay home">
+          <svg class="wordmark-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M16 3.5C11.4 9.7 8 14.1 8 18.6a8 8 0 0 0 16 0c0-4.5-3.4-8.9-8-15.1Z" fill="#F7F1E5" stroke="#B18A4D" stroke-width="1.75" stroke-linejoin="round" />
+            <path d="M11.6 19.2c1.4-1.3 2.9-1.3 4.4 0s3 1.3 4.4 0" stroke="#292620" stroke-width="1.75" stroke-linecap="round" />
+            <path d="M13.2 15.2c1-.8 1.9-.8 2.8 0s1.8.8 2.8 0" stroke="#B18A4D" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span class="wordmark-text">JalRelay<span class="wordmark-dot" aria-hidden="true">.</span></span>
+        </a>
       </div>
+
+      <nav class="nav-tabs nav-island" role="tablist" aria-label="Workspace views">
+        <span class="nav-pill-indicator" aria-hidden="true"></span>
+        <button id="tab-report" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="view-report">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M9 12h6M9 16h4" /></svg>
+          <span class="tab-label">Report</span>
+        </button>
+        <button id="tab-lookup" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-lookup">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span class="tab-label">Lookup</span>
+        </button>
+        <button id="tab-review" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-review">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg>
+          <span class="tab-label">Review</span>
+        </button>
+      </nav>
+
       <div class="topbar-controls">
-        <div class="inline-control">
-          <label id="lbl-actor-select" for="actor-select">Actor</label>
-          <select id="actor-select" class="select"></select>
+        <div class="compact-select-wrap compact-select--actor">
+          <label id="lbl-actor-select" for="actor-select" class="sr-only">Actor</label>
+          <span class="compact-select-display" aria-hidden="true">
+            <span id="actor-avatar" class="actor-avatar">A</span>
+            <span id="actor-short-label" class="compact-select-label">Actor</span>
+            <svg class="compact-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4" /></svg>
+          </span>
+          <select id="actor-select" class="compact-native-select" aria-label="Actor"></select>
         </div>
-        <div class="inline-control">
-          <label id="lbl-lang-select" for="lang-select">Language</label>
-          <select id="lang-select" class="select">
+
+        <div class="compact-select-wrap compact-select--lang">
+          <label id="lbl-lang-select" for="lang-select" class="sr-only">Language</label>
+          <span class="compact-select-display" aria-hidden="true">
+            <svg class="compact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8" /><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" /></svg>
+            <span id="lang-short-label" class="compact-select-label">EN</span>
+            <svg class="compact-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4" /></svg>
+          </span>
+          <select id="lang-select" class="compact-native-select" aria-label="Language: English">
             <option value="en">English</option>
             <option value="ta">தமிழ் (Tamil)</option>
             <option value="tanglish">Tanglish</option>
@@ -60,12 +83,20 @@
           <h1 id="heading-report" class="section-title">Record observation</h1>
           <p id="refresh-disclosure" class="muted-note">Saved draft fields persist on the server; unsaved audio is lost on refresh.</p>
         </div>
-        <div class="action-row">
-          <div class="inline-control">
-            <label id="lbl-draft-select" for="draft-select">Active draft</label>
-            <select id="draft-select" class="select"></select>
+        <div class="action-row toolbar-draft-actions">
+          <div class="compact-select-wrap compact-select--draft">
+            <label id="lbl-draft-select" for="draft-select" class="sr-only">Active draft</label>
+            <span class="compact-select-display" aria-hidden="true">
+              <svg class="compact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
+              <span id="draft-short-label" class="compact-select-label">Draft</span>
+              <svg class="compact-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4" /></svg>
+            </span>
+            <select id="draft-select" class="compact-native-select" aria-label="Active draft"></select>
           </div>
-          <button id="btn-new-report" type="button" class="btn btn--secondary">New draft</button>
+          <button id="btn-new-report" type="button" class="btn btn--charcoal">
+            <svg class="btn-icon btn-icon--gold" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+            <span>New draft</span>
+          </button>
         </div>
       </div>
 
@@ -77,13 +108,9 @@
           </div>
 
           <div class="voice-dock">
-            <button id="btn-record" type="button" class="btn btn--primary btn-rec-circle" aria-label="Start recording">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="9" y="2" width="6" height="12" rx="3" />
-                <path d="M5 10a7 7 0 0 0 14 0" />
-                <path d="M12 17v5M8 22h8" />
-              </svg>
-              <span id="btn-record-label">REC</span>
+            <button id="btn-record" type="button" class="btn-rec-circle" aria-label="Start recording">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" opacity="0.85"/><path d="M5 10a7 7 0 0 0 14 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 21h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span id="btn-record-label" class="sr-only">Start recording</span>
             </button>
             <canvas id="voice-waveform" class="waveform-canvas" aria-hidden="true"></canvas>
             <span id="rec-state-badge" class="rec-timer badge tabular">

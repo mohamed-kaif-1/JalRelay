@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime
 from enum import StrEnum
-from typing import Annotated, Generic, Literal, Protocol, TypeVar
+from typing import Annotated, Any, Generic, Literal, Protocol, TypeVar
 
 from pydantic import (
     AfterValidator,
@@ -259,6 +259,10 @@ class Usage(ContractModel):
     input_tokens: Annotated[int, Field(ge=0)] | None = None
     output_tokens: Annotated[int, Field(ge=0)] | None = None
 
+    @property
+    def prompt_tokens(self) -> int | None:
+        return self.input_tokens
+
 
 class Transcript(ContractModel):
     text: str
@@ -269,6 +273,10 @@ class AudioOutput(ContractModel):
     content: bytes
     mime: Literal["audio/mpeg"]
     usage: Usage
+
+    @property
+    def mime_type(self) -> str:
+        return self.mime
 
 
 class DateMention(ContractModel):
@@ -287,6 +295,15 @@ class ProposedFields(ContractModel):
     observed_at: DateMention | None = None
     appearance: str | None = None
 
+    def __getitem__(self, item: str) -> Any:
+        val = getattr(self, item, None)
+        if val is None:
+            raise KeyError(item)
+        return val
+
+    def __contains__(self, item: object) -> bool:
+        return isinstance(item, str) and getattr(self, item, None) is not None
+
 
 class EvidenceSpan(ContractModel):
     field: str
@@ -299,6 +316,15 @@ class Extraction(ContractModel):
     lookup: LookupFields | None = None
     ambiguous_fields: list[str] = Field(default_factory=list)
     evidence_spans: list[EvidenceSpan] = Field(default_factory=list)
+
+    @property
+    def date_mentions(self) -> dict[str, DateMention]:
+        mentions: dict[str, DateMention] = {}
+        if self.proposed_fields.collected_at is not None:
+            mentions["collected_at"] = self.proposed_fields.collected_at
+        if self.proposed_fields.observed_at is not None:
+            mentions["observed_at"] = self.proposed_fields.observed_at
+        return mentions
 
 
 class TurnContext(ContractModel):

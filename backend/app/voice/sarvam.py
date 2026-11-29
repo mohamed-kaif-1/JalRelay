@@ -134,7 +134,7 @@ class SarvamClient:
 
         return AudioOutput(
             content=audio_bytes,
-            mime_type="audio/mpeg",
+            mime="audio/mpeg",
             usage=Usage(
                 provider="sarvam",
                 elapsed_ms=max(0, elapsed_ms),

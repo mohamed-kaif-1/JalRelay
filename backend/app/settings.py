@@ -3,6 +3,26 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from os import environ
+from pathlib import Path
+
+
+def _load_env_file() -> dict[str, str]:
+    loaded = {}
+    for candidate in (Path(".env"), Path(__file__).resolve().parent.parent / ".env"):
+        if candidate.is_file():
+            try:
+                for line in candidate.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        k = k.strip()
+                        v = v.strip().strip("'\"")
+                        if k:
+                            loaded[k] = v
+            except Exception:
+                pass
+            break
+    return loaded
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,30 +44,33 @@ class Settings:
     log_level: str = "INFO"
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str] = environ) -> "Settings":
+    def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
+        file_env = _load_env_file()
+        current_env = environ if env is None else env
+        merged = {**file_env, **current_env}
         defaults = cls()
         return cls(
-            database_path=env.get("JALRELAY_DATABASE_PATH", defaults.database_path),
-            origin=env.get("JALRELAY_ORIGIN", defaults.origin),
-            timezone=env.get("JALRELAY_TIMEZONE", defaults.timezone),
-            sarvam_api_key=env.get("SARVAM_API_KEY", "").strip(),
-            gemini_api_key=env.get("GEMINI_API_KEY", "").strip(),
-            sarvam_stt_model=env.get("SARVAM_STT_MODEL", defaults.sarvam_stt_model),
-            sarvam_tts_model=env.get("SARVAM_TTS_MODEL", defaults.sarvam_tts_model),
-            sarvam_tts_voice=env.get("SARVAM_TTS_VOICE", defaults.sarvam_tts_voice),
-            gemini_model=env.get("GEMINI_MODEL", defaults.gemini_model),
+            database_path=merged.get("JALRELAY_DATABASE_PATH", defaults.database_path),
+            origin=merged.get("JALRELAY_ORIGIN", defaults.origin),
+            timezone=merged.get("JALRELAY_TIMEZONE", defaults.timezone),
+            sarvam_api_key=merged.get("SARVAM_API_KEY", "").strip(),
+            gemini_api_key=merged.get("GEMINI_API_KEY", "").strip(),
+            sarvam_stt_model=merged.get("SARVAM_STT_MODEL", defaults.sarvam_stt_model),
+            sarvam_tts_model=merged.get("SARVAM_TTS_MODEL", defaults.sarvam_tts_model),
+            sarvam_tts_voice=merged.get("SARVAM_TTS_VOICE", defaults.sarvam_tts_voice),
+            gemini_model=merged.get("GEMINI_MODEL", defaults.gemini_model),
             provider_timeout_seconds=_positive_int(
-                env, "PROVIDER_TIMEOUT_SECONDS", defaults.provider_timeout_seconds
+                merged, "PROVIDER_TIMEOUT_SECONDS", defaults.provider_timeout_seconds
             ),
-            max_audio_bytes=_positive_int(env, "MAX_AUDIO_BYTES", defaults.max_audio_bytes),
-            max_audio_seconds=_positive_int(env, "MAX_AUDIO_SECONDS", defaults.max_audio_seconds),
+            max_audio_bytes=_positive_int(merged, "MAX_AUDIO_BYTES", defaults.max_audio_bytes),
+            max_audio_seconds=_positive_int(merged, "MAX_AUDIO_SECONDS", defaults.max_audio_seconds),
             max_provider_calls_per_session=_positive_int(
-                env, "MAX_PROVIDER_CALLS_PER_SESSION", defaults.max_provider_calls_per_session
+                merged, "MAX_PROVIDER_CALLS_PER_SESSION", defaults.max_provider_calls_per_session
             ),
             max_provider_calls_per_day=_positive_int(
-                env, "MAX_PROVIDER_CALLS_PER_DAY", defaults.max_provider_calls_per_day
+                merged, "MAX_PROVIDER_CALLS_PER_DAY", defaults.max_provider_calls_per_day
             ),
-            log_level=env.get("LOG_LEVEL", defaults.log_level).upper(),
+            log_level=merged.get("LOG_LEVEL", defaults.log_level).upper(),
         )
 
 

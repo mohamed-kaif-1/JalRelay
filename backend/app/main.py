@@ -51,12 +51,41 @@ def create_app(
     application.state.database = database
     application.state.timezone = ZoneInfo(config.timezone)
     application.state.presenter = presenter if presenter is not None else LocalPresenter()
+    if voice_gateway is None and (config.sarvam_api_key or config.gemini_api_key):
+        from app.voice.gemini import GeminiExtractor
+        from app.voice.pipeline import JalRelayVoiceGateway
+        from app.voice.sarvam import SarvamClient
+
+        voice_gateway = JalRelayVoiceGateway(
+            sarvam=SarvamClient(
+                api_key=config.sarvam_api_key,
+                stt_model=config.sarvam_stt_model,
+                tts_model=config.sarvam_tts_model,
+                tts_voice=config.sarvam_tts_voice,
+                timeout_seconds=config.provider_timeout_seconds,
+            ),
+            gemini=GeminiExtractor(
+                api_key=config.gemini_api_key,
+                model=config.gemini_model,
+                timeout_seconds=config.provider_timeout_seconds,
+            ),
+        )
+
     application.state.voice_gateway = voice_gateway
     application.state.voice_limits = VoiceLimits(config, database, application.state.timezone)
-    enabled = voice_gateway is not None
-    application.state.provider_capabilities = ProviderCapabilities(
-        transcription=enabled, extraction=enabled, synthesis=enabled
-    )
+    if voice_gateway is not None:
+        if hasattr(voice_gateway, "capabilities"):
+            caps = voice_gateway.capabilities()
+            capabilities = ProviderCapabilities(
+                transcription=bool(caps.get("stt")),
+                extraction=bool(caps.get("extraction")),
+                synthesis=bool(caps.get("tts")),
+            )
+        else:
+            capabilities = ProviderCapabilities(transcription=True, extraction=True, synthesis=True)
+    else:
+        capabilities = ProviderCapabilities(transcription=False, extraction=False, synthesis=False)
+    application.state.provider_capabilities = capabilities
     application.add_middleware(BrowserBoundary, origin=config.origin)
     application.add_exception_handler(ApiError, api_error_handler)
     application.add_exception_handler(RequestValidationError, validation_handler)

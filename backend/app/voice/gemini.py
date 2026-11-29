@@ -14,7 +14,14 @@ from app.voice.contracts_compat import Extraction, TurnContext, Usage
 from app.voice.errors import VoiceGatewayError, sanitize_error_text
 
 DEFAULT_TIMEOUT_SECONDS = 30.0
-ALLOWED_PROPOSED_FIELDS = {"source_id", "sample_id", "appearance"}
+ALLOWED_PROPOSED_FIELDS = {
+    "source_id",
+    "source_alias",
+    "sample_id",
+    "collected_at",
+    "observed_at",
+    "appearance",
+}
 FORBIDDEN_KEYS = {"state", "actor_id", "coordinator_id", "owner_id", "role", "submit", "version"}
 
 EXTRACTION_JSON_SCHEMA: dict[str, Any] = {
@@ -196,10 +203,24 @@ class GeminiExtractor:
                     continue
                 sanitized_fields[k] = v
 
-        raw["proposed_fields"] = sanitized_fields
-        date_mentions = raw.get("date_mentions")
+        date_mentions = raw.pop("date_mentions", None)
         if isinstance(date_mentions, dict):
-            raw["date_mentions"] = {k: v for k, v in date_mentions.items() if v is not None}
+            for k in ("collected_at", "observed_at"):
+                if k in date_mentions and date_mentions[k] is not None and sanitized_fields.get(k) is None:
+                    sanitized_fields[k] = date_mentions[k]
+
+        raw["proposed_fields"] = sanitized_fields
+
+        evidence = raw.get("evidence_spans")
+        if isinstance(evidence, dict):
+            raw["evidence_spans"] = [
+                {"field": str(f), "text": str(t)} for f, t in evidence.items()
+            ]
+        elif not isinstance(evidence, list):
+            raw["evidence_spans"] = []
+
+        if raw.get("intent") not in ("update", "lookup", "cancel", "unknown"):
+            raw["intent"] = "update" if raw.get("intent") == "new" else "unknown"
 
         try:
             extraction = Extraction.model_validate(raw)
@@ -212,7 +233,7 @@ class GeminiExtractor:
         usage = Usage(
             provider="gemini",
             elapsed_ms=max(0, elapsed_ms),
-            prompt_tokens=usage_raw.get("promptTokenCount"),
+            input_tokens=usage_raw.get("promptTokenCount"),
             output_tokens=usage_raw.get("candidatesTokenCount"),
         )
         return extraction, usage

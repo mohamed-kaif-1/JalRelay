@@ -1,4 +1,5 @@
 import { newRequestId } from "./api.js";
+import { renderDraftOptions, syncDraftDisplay } from "./draft_labels.js";
 import { UI_COPY, fieldLabel, isoToIstDateAndTime, istDateAndTimeToIso, sourceLabel } from "./i18n.js";
 import { announce, clearChildren, elText, renderReplyAudio, state } from "./state.js";
 import { createWaveformController } from "./waveform.js";
@@ -115,18 +116,9 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
   }
 
   function renderDraftSelector() {
-    clearChildren(draftSelect);
     const visible = state.reports.filter((r) => state.activeActor?.role === "volunteer" || r.state !== "draft");
-    if (visible.length === 0) {
-      addOption(draftSelect, "", "No reports available");
-      return;
-    }
     const copy = UI_COPY[state.language] || UI_COPY.en;
-    for (const rep of visible) {
-      const sid = rep.fields?.sample_id ? `${copy.samplePrefix} ${rep.fields.sample_id}` : copy.unset;
-      addOption(draftSelect, rep.report_id, `${sid} — ${copy.states?.[rep.state] || rep.state} (${rep.report_id})`);
-    }
-    if (state.currentReport) draftSelect.value = state.currentReport.report_id;
+    renderDraftOptions(draftSelect, visible, state.currentReport, copy, addOption);
   }
 
   function renderCurrentReport() {
@@ -341,6 +333,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
 
   form.addEventListener("submit", async (ev) => { ev.preventDefault(); await saveTypedDraft(); });
   draftSelect.addEventListener("change", async () => {
+    syncDraftDisplay(draftSelect, null);
     if (!draftSelect.value) return;
     receiptBanner.hidden = true;
     conflictBanner.hidden = true;
