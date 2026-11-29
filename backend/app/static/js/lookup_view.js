@@ -155,7 +155,8 @@ export function createLookupView(api, recorder) {
     btnVoice.hidden = false;
     if (!rec) return;
     const fd = new FormData();
-    fd.append("audio", rec.blob, "lookup.webm");
+    const isWav = rec.blob?.type?.includes("wav") || rec.mimeType?.includes("wav");
+    fd.append("audio", rec.blob, isWav ? "lookup.wav" : "lookup.webm");
     fd.append("language", state.language);
     fd.append("request_id", newRequestId());
     try {
@@ -168,7 +169,7 @@ export function createLookupView(api, recorder) {
   });
 
   function updateVoiceCapability() {
-    btnVoice.disabled = !state.capabilities?.stt;
+    btnVoice.disabled = !(state.capabilities?.transcription || state.capabilities?.stt);
   }
 
   return { renderSources, updateVoiceCapability };

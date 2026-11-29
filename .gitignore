@@ -34,6 +34,7 @@ coverage/
 /recordings/
 /backend/artifacts/
 /backend/recordings/
+scratch/
 test-results/
 playwright-report/
 

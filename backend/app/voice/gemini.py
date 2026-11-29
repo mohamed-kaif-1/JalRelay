@@ -169,14 +169,27 @@ class GeminiExtractor:
 
     @staticmethod
     def _build_prompt(transcript: str, context: TurnContext) -> str:
-        sources = [
-            {"source_id": s.source_id, "display_name": s.display_name, "aliases": s.aliases}
-            for s in context.sources[:15]
-        ]
+        sources = []
+        for s in context.sources[:15]:
+            display_name = getattr(s, "display_name", None)
+            if not display_name and hasattr(s, "display_names"):
+                dn = s.display_names
+                lang = getattr(context, "language", "en")
+                display_name = (
+                    getattr(dn, lang, None)
+                    or getattr(dn, "en", None)
+                    or (dn.get(lang) if isinstance(dn, dict) else None)
+                    or s.source_id
+                )
+            sources.append({
+                "source_id": s.source_id,
+                "display_name": display_name or s.source_id,
+                "aliases": getattr(s, "aliases", []),
+            })
         ctx_obj = {
-            "mode": context.mode,
-            "local_date": context.local_date,
-            "current_question": context.current_question,
+            "mode": getattr(context, "mode", "report"),
+            "local_date": str(context.local_date) if context.local_date else None,
+            "current_question": getattr(context, "current_question", None),
             "sources": sources,
         }
         return json.dumps({"context": ctx_obj, "transcript": transcript[:2000]}, ensure_ascii=False)

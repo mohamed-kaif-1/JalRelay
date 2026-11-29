@@ -135,6 +135,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       btnSave.disabled = true;
       updateCompletenessBar(null);
       syncAppearanceSegmented("", false);
+      updateVoiceControls();
       return;
     }
     const copy = UI_COPY[state.language] || UI_COPY.en;
@@ -168,14 +169,18 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
   }
 
   function updateVoiceControls() {
-    const canVoice = Boolean(state.capabilities?.stt && state.capabilities?.extraction);
+    const canVoice = Boolean(
+      (state.capabilities?.transcription || state.capabilities?.stt) &&
+      state.capabilities?.extraction
+    );
     const isVol = state.activeActor?.role === "volunteer";
     const editable = Boolean(
       state.currentReport && isVol &&
       (state.currentReport.state === "draft" || state.currentReport.state === "needs_information")
     );
     const isRec = recorder.isRecording();
-    btnRecord.disabled = !canVoice || !editable || isRec;
+    const isBusy = Boolean(state.inFlightAbort);
+    btnRecord.disabled = !canVoice || !editable || isRec || isBusy;
     btnRecord.classList.toggle("is-recording", isRec);
     if (voiceDock) voiceDock.classList.toggle("is-recording", isRec);
     btnStop.disabled = !isRec;
@@ -188,8 +193,8 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       waveform.setMode("recording");
       waveform.updateFromAnalyser(recorder.getAnalyser?.());
     } else {
-      waveform.setMode(state.inFlightAbort ? "processing" : "idle");
-      if (!state.inFlightAbort) waveform.updateFromAnalyser(null);
+      waveform.setMode(isBusy ? "processing" : "idle");
+      if (!isBusy) waveform.updateFromAnalyser(null);
     }
     capMsg.textContent = !canVoice
       ? UI_COPY[state.language].noKeyVoice
@@ -255,9 +260,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
           if (fe[k]) { setFieldError(errId, fe[k]); el.setAttribute("aria-invalid", "true"); }
         }
         announce("Validation error in draft fields.", true);
-      } else {
-        setVoiceError(err.message);
-      }
+      } else { setVoiceError(err.message); }
     } finally {
       btnSave.disabled = false;
       renderCurrentReport();
@@ -265,7 +268,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
   }
 
   async function uploadVoiceBlob(blob, mimeType) {
-    if (!state.currentReport) return;
+    if (!state.currentReport || state.inFlightAbort) return;
     clearErrors();
     invalidateConfirmation();
     const prevFields = { ...(state.currentReport.fields || {}) };
@@ -273,8 +276,10 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     state.inFlightAbort = ctrl;
     waveform.setMode("processing");
     if (recBadgeText) recBadgeText.textContent = "Processing…";
+    updateVoiceControls();
     const fd = new FormData();
-    fd.append("audio", blob, "turn.webm");
+    const isWav = blob?.type?.includes("wav") || mimeType?.includes("wav");
+    fd.append("audio", blob, isWav ? "turn.wav" : "turn.webm");
     fd.append("language", state.language);
     fd.append("expected_version", String(state.currentReport.version));
     fd.append("request_id", newRequestId());
@@ -362,6 +367,7 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
       updateVoiceControls();
       announce("Recording started");
     } catch (err) {
+      recorder.cancel();
       setVoiceError(err.message === "MIC_UNSUPPORTED" || err.name === "NotAllowedError" ? UI_COPY[state.language].micDenied : err.message);
       updateVoiceControls();
       fSource.focus();
@@ -371,8 +377,9 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     try {
       const rec = await recorder.stop();
       updateVoiceControls();
-      if (rec) await uploadVoiceBlob(rec.blob, rec.mimeType);
+      if (rec?.blob) await uploadVoiceBlob(rec.blob, rec.mimeType);
     } catch (err) {
+      recorder.cancel();
       setVoiceError(err.message);
       updateVoiceControls();
     }
@@ -383,8 +390,9 @@ export function createReportView(api, recorder, { onOpenConfirm, onReloadReports
     announce("Recording cancelled");
   });
 
+  const DUMMY_WAV = new Uint8Array([82,73,70,70,36,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,64,31,0,0,128,62,0,0,2,0,16,0,100,97,116,97,0,0,0,0]);
   window.__jalrelayTestUploadTurn = () =>
-    uploadVoiceBlob(new Blob(["mock-audio"], { type: "audio/webm" }), "audio/webm");
+    uploadVoiceBlob(new Blob([DUMMY_WAV], { type: "audio/wav" }), "audio/wav");
 
   return { renderSources, renderDraftSelector, renderCurrentReport, updateVoiceControls, invalidateConfirmation };
 }
