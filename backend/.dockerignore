@@ -13,4 +13,5 @@ JalRelay_Developer_*
 artifacts
 recordings
 test-results
+playwright-report
 tests

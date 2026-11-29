@@ -1,3 +1,5 @@
+name: jalrelay
+
 services:
   app:
     build:

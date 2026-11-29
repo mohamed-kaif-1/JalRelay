@@ -37,5 +37,10 @@ def resolve(source: str, target: str, *, constraint: str | None = None) -> None:
 
 
 if __name__ == "__main__":
-    resolve("requirements.in", "requirements.lock")
-    resolve("requirements-dev.in", "requirements-dev.lock", constraint="requirements.lock")
+    runtime_lock = "requirements/requirements.lock"
+    resolve("requirements/requirements.in", runtime_lock)
+    resolve(
+        "requirements/requirements-dev.in",
+        "requirements/requirements-dev.lock",
+        constraint=runtime_lock,
+    )

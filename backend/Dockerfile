@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 FROM base AS dev
 WORKDIR /work
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-COPY requirements-dev.lock /tmp/requirements-dev.lock
+COPY requirements/requirements-dev.lock /tmp/requirements-dev.lock
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
     && python -m pip install --no-cache-dir -r /tmp/requirements-dev.lock \
@@ -14,7 +14,7 @@ RUN apt-get update \
 
 FROM base AS runtime
 WORKDIR /srv/jalrelay
-COPY requirements.lock /tmp/requirements.lock
+COPY requirements/requirements.lock /tmp/requirements.lock
 RUN python -m pip install --no-cache-dir -r /tmp/requirements.lock \
     && rm /tmp/requirements.lock \
     && groupadd --gid 10001 jalrelay \

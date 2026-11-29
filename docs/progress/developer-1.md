@@ -15,5 +15,5 @@ Each CI link identifies the exact tested phase commit.
 ## Integration handoff
 
 - Backend checks cover R01, R02, R05, R07–R11, R13, R14, R16, and the repository and container portions of R18. R06 correction and draft recovery are covered through the typed API and injected provider tests.
-- The backend handoff commit is `1a369076717f2c87333e8fe42f7193d6d1673610` on `dev/backend`. The frontend can use the shared baseline above and the [contract and presenter keys](../../contracts/README.md). The runtime mounts packaged frontend assets and serves the agreed OpenAPI document at `/openapi.json`.
+- The backend handoff commit is `1a369076717f2c87333e8fe42f7193d6d1673610` on `dev/backend`. The frontend can use the shared baseline above and the [contract and presenter keys](../../backend/contracts/README.md). The runtime mounts packaged frontend assets and serves the agreed OpenAPI document at `/openapi.json`.
 - Joint integration will verify the actual frontend, provider adapters and credentials, three-language speech journeys, Chrome/Edge interactions, and release artifacts on the integrated commit.

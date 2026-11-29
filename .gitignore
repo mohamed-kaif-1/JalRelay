@@ -7,6 +7,7 @@ JalRelay_Developer_*.zip
 .env
 .env.*
 !.env.example
+.envrc
 
 # Dependencies
 node_modules/
@@ -31,7 +32,10 @@ coverage/
 *.db-*
 /artifacts/
 /recordings/
+/backend/artifacts/
+/backend/recordings/
 test-results/
+playwright-report/
 
 # System files
 .DS_Store
