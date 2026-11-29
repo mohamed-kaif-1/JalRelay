@@ -60,9 +60,11 @@ export function createReviewView(api, { onUpdated }) {
     }
   }
 
-  async function selectReport(reportId) {
+  async function selectReport(reportId, keepBanner = false) {
     state.selectedReviewId = reportId;
-    banner.hidden = true;
+    if (!keepBanner) {
+      banner.hidden = true;
+    }
     reasonErr.textContent = "";
     reasonEl.removeAttribute("aria-invalid");
     const res = await api.getReport(reportId);
@@ -149,7 +151,7 @@ export function createReviewView(api, { onUpdated }) {
       banner.textContent = `Updated sample ${sid}: ${stateLabel}.`;
       banner.hidden = false;
       await onUpdated();
-      await selectReport(rep.report_id);
+      await selectReport(rep.report_id, true);
       announce(`Report ${rep.report_id} marked ${res.data.state}`);
     } catch (err) {
       banner.className = "banner banner--error";
