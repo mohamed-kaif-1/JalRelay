@@ -80,4 +80,20 @@ jobs:
           docker run --rm --network host -v "$PWD:/work" -e JALRELAY_TEST_BASE_URL=http://localhost:3000 "$DEV_IMG" python -m pytest -q tests/e2e/test_typed_and_voice_journeys.py
       - name: Stop isolated CI services
         if: always()
-        run: docker compose down
+        run: docker compose down -v
+      - name: Verify root Docker Compose startup and E2E
+        working-directory: .
+        run: |
+          unset SARVAM_API_KEY GEMINI_API_KEY
+          test ! -f .env
+          test ! -f backend/.env
+          docker compose config --quiet
+          docker compose up --build -d --wait
+          curl --fail --silent --show-error http://localhost:3000/healthz
+          curl --fail --silent --show-error http://localhost:3000/ | grep -F 'JalRelay'
+          DEV_IMG="$(docker compose --profile dev config --images | grep -E '[-_]dev$' | head -n 1)"
+          docker run --rm --network host -v "$PWD/backend:/work" -e JALRELAY_TEST_BASE_URL=http://localhost:3000 "$DEV_IMG" python -m pytest -q tests/e2e/test_typed_and_voice_journeys.py
+      - name: Stop root Compose services
+        if: always()
+        working-directory: .
+        run: docker compose down -v

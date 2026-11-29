@@ -1,0 +1,7 @@
+# Root Docker Compose entrypoint reusing backend/compose.yaml as the single source of truth.
+# All relative build contexts and paths inside backend/compose.yaml resolve relative to backend/.
+# Configuration is optional (key-free default works out of the box); see backend/.env.example.
+name: jalrelay
+
+include:
+  - path: backend/compose.yaml

@@ -183,29 +183,33 @@ See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for schema details, state t
 
 ## 09 Quick Start
 
-### Recommended: Zero-Key Docker Compose
+### Recommended: Root-Level Zero-Key Docker Compose
 
-JalRelay boots directly without a `.env` file or API keys:
+JalRelay boots directly from the repository root without a `.env` file or API keys via [`docker-compose.yml`](docker-compose.yml) (which includes [`backend/compose.yaml`](backend/compose.yaml)):
 
 ```bash
 git clone https://github.com/mohamed-kaif-1/JalRelay.git
-cd JalRelay/backend
-docker compose up --build --wait app
+cd JalRelay
+docker compose up --build -d --wait
+curl --fail http://localhost:3000/healthz
 ```
 
 PowerShell:
 
 ```powershell
 git clone https://github.com/mohamed-kaif-1/JalRelay.git
-Set-Location JalRelay\backend
-docker compose up --build --wait app
+Set-Location JalRelay
+docker compose up --build -d --wait
 curl.exe --fail http://localhost:3000/healthz
 ```
+
+*(Running Compose commands inside `backend/` with `docker compose up --build --wait app` remains supported and shares the same `jalrelay` project name and `jalrelay-data` volume.)*
 
 - **App URL:** [`http://localhost:3000`](http://localhost:3000)
 - **Health Endpoint:** [`http://localhost:3000/healthz`](http://localhost:3000/healthz)
 - **OpenAPI Docs:** [`http://localhost:3000/docs`](http://localhost:3000/docs)
 - **Database Volume:** Persists automatically in the `jalrelay-data` Docker volume (`/data/jalrelay.sqlite3`).
+- **Port & Origin Access:** `backend/compose.yaml` binds `127.0.0.1:3000:3000` (host loopback only) and `BrowserBoundary` enforces `JALRELAY_ORIGIN=http://localhost:3000`. Open **`http://localhost:3000`** in your browser (using `127.0.0.1:3000` returns `ORIGIN_FORBIDDEN` unless `JALRELAY_ORIGIN=http://127.0.0.1:3000` is set in `backend/.env`). When running on a remote VM, tunnel loopback with `ssh -L 3000:127.0.0.1:3000 <user>@<host>`.
 
 ### Local Python Fallback (Without Docker)
 
@@ -222,17 +226,22 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 3000
 
 ## 10 Configuration & Enabling Voice
 
-To enable live multilingual STT, extraction, and TTS, create `backend/.env` from the template (never commit `.env`):
+The canonical environment template lives at [`backend/.env.example`](backend/.env.example) (discovered via the root [`.env.example`](.env.example) pointer so root and `backend/` runs never diverge into conflicting `.env` files). To enable live multilingual STT, extraction, and TTS from the repository root, copy the template to the Git-ignored `backend/.env`:
 
-```powershell
-Set-Location backend
-Copy-Item .env.example .env
+```bash
+cp backend/.env.example backend/.env
 ```
 
-Set `SARVAM_API_KEY` and `GEMINI_API_KEY` inside `backend/.env`, then restart:
+PowerShell:
 
 ```powershell
-docker compose up --build --wait app
+Copy-Item backend\.env.example backend\.env
+```
+
+Set `SARVAM_API_KEY` and `GEMINI_API_KEY` inside `backend/.env`, then restart from the root (or `backend/`):
+
+```bash
+docker compose up --build -d --wait
 ```
 
 ### Environment Variables ([`backend/.env.example`](backend/.env.example))
@@ -262,6 +271,8 @@ docker compose up --build --wait app
 ```text
 JalRelay/
 ├── .github/workflows/backend.yml   # Docker, offline tests, Ruff, and Playwright E2E CI
+├── .env.example                    # Root pointer to backend/.env.example
+├── docker-compose.yml              # Root Compose entrypoint (includes backend/compose.yaml)
 ├── README.md
 ├── backend/
 │   ├── Dockerfile                  # Multi-stage dev & non-root runtime targets
