@@ -25,7 +25,11 @@
     <a href="docs/DEMO.md">Evaluation Guide</a>
   </p>
 </div>
+## Product Demo
 
+[![Watch JalRelay Demo](https://img.youtube.com/vi/0oGEJKgbjIo/maxresdefault.jpg)](https://youtu.be/0oGEJKgbjIo)
+
+[Watch the full demo on YouTube](https://youtu.be/0oGEJKgbjIo)
 ---
 
 ## 01 Overview
