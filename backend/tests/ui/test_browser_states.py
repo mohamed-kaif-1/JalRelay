@@ -202,7 +202,12 @@ def test_ambiguity_tamil_tts_fallback_and_lookup_states(mock_server_url: str) ->
         expect(page.locator("#field-sample-id")).to_have_value("0072")
         page.evaluate("window.__jalrelayTestUploadTurn && window.__jalrelayTestUploadTurn()")
         page.locator("#clarification-box").wait_for(state="visible")
-        page.locator("#clarify-options button", has_text="School Entrance Tap").click()
+        with page.expect_response(
+            lambda r: (
+                "/api/v1/reports/" in r.url and r.request.method == "PATCH" and r.status == 200
+            )
+        ):
+            page.locator("#clarify-options button", has_text="School Entrance Tap").click()
         expect(page.locator("#field-source")).to_have_value("src_school_entrance")
 
         # TTS failure keeps visible text and shows fallback note
