@@ -33,7 +33,10 @@ EXTRACTION_JSON_SCHEMA: dict[str, Any] = {
             "properties": {
                 "source_id": {"type": ["string", "null"]},
                 "sample_id": {"type": ["string", "null"]},
-                "appearance": {"type": ["string", "null"], "enum": ["blackened", "unchanged", "unclear", None]},
+                "appearance": {
+                    "type": ["string", "null"],
+                    "enum": ["blackened", "unchanged", "unclear", None],
+                },
             },
             "additionalProperties": False,
         },
@@ -48,7 +51,13 @@ EXTRACTION_JSON_SCHEMA: dict[str, Any] = {
         "ambiguous_fields": {"type": "array", "items": {"type": "string"}},
         "evidence_spans": {"type": "object", "additionalProperties": {"type": "string"}},
     },
-    "required": ["intent", "proposed_fields", "date_mentions", "ambiguous_fields", "evidence_spans"],
+    "required": [
+        "intent",
+        "proposed_fields",
+        "date_mentions",
+        "ambiguous_fields",
+        "evidence_spans",
+    ],
     "additionalProperties": False,
     "$defs": {
         "dateMention": {
@@ -78,7 +87,9 @@ class GeminiExtractor:
         timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
-        self._api_key = (api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")).strip()
+        self._api_key = (
+            api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
+        ).strip()
         self._model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout_seconds
@@ -183,11 +194,13 @@ class GeminiExtractor:
                     or (dn.get(lang) if isinstance(dn, dict) else None)
                     or s.source_id
                 )
-            sources.append({
-                "source_id": s.source_id,
-                "display_name": display_name or s.source_id,
-                "aliases": getattr(s, "aliases", []),
-            })
+            sources.append(
+                {
+                    "source_id": s.source_id,
+                    "display_name": display_name or s.source_id,
+                    "aliases": getattr(s, "aliases", []),
+                }
+            )
         ctx_obj = {
             "mode": getattr(context, "mode", "report"),
             "local_date": str(context.local_date) if context.local_date else None,
@@ -222,16 +235,18 @@ class GeminiExtractor:
         date_mentions = raw.pop("date_mentions", None)
         if isinstance(date_mentions, dict):
             for k in ("collected_at", "observed_at"):
-                if k in date_mentions and date_mentions[k] is not None and sanitized_fields.get(k) is None:
+                if (
+                    k in date_mentions
+                    and date_mentions[k] is not None
+                    and sanitized_fields.get(k) is None
+                ):
                     sanitized_fields[k] = date_mentions[k]
 
         raw["proposed_fields"] = sanitized_fields
 
         evidence = raw.get("evidence_spans")
         if isinstance(evidence, dict):
-            raw["evidence_spans"] = [
-                {"field": str(f), "text": str(t)} for f, t in evidence.items()
-            ]
+            raw["evidence_spans"] = [{"field": str(f), "text": str(t)} for f, t in evidence.items()]
         elif not isinstance(evidence, list):
             raw["evidence_spans"] = []
 

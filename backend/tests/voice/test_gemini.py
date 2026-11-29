@@ -17,8 +17,16 @@ def _ctx() -> TurnContext:
         mode="report",
         local_date="2026-11-28",
         sources=[
-            SourceInfo(source_id="src_school_kitchen", display_name="School Kitchen Tap", aliases=["school tap"]),
-            SourceInfo(source_id="src_school_entrance", display_name="School Entrance Tap", aliases=["school tap"]),
+            SourceInfo(
+                source_id="src_school_kitchen",
+                display_name="School Kitchen Tap",
+                aliases=["school tap"],
+            ),
+            SourceInfo(
+                source_id="src_school_entrance",
+                display_name="School Entrance Tap",
+                aliases=["school tap"],
+            ),
         ],
     )
 
@@ -50,7 +58,13 @@ async def test_extract_preserves_leading_zero_and_ambiguous_period_none() -> Non
             "intent": "update",
             "proposed_fields": {"sample_id": "0072", "appearance": "unclear"},
             "date_mentions": {
-                "collected_at": {"absolute_date": None, "relative_day": "yesterday", "hour": 6, "minute": 0, "period": None}
+                "collected_at": {
+                    "absolute_date": None,
+                    "relative_day": "yesterday",
+                    "hour": 6,
+                    "minute": 0,
+                    "period": None,
+                }
             },
             "ambiguous_fields": ["collected_at"],
             "evidence_spans": {"sample_id": "sample 0072", "collected_at": "yesterday at 6"},
@@ -75,7 +89,9 @@ async def test_extract_preserves_leading_zero_and_ambiguous_period_none() -> Non
 @pytest.mark.asyncio
 async def test_extract_rejects_malformed_json_and_strips_forbidden_lifecycle_fields() -> None:
     bad_ext = _make_extractor(
-        lambda req: httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{not-json"}]}}]})
+        lambda req: httpx.Response(
+            200, json={"candidates": [{"content": {"parts": [{"text": "{not-json"}]}}]}
+        )
     )
     with pytest.raises(VoiceGatewayError) as exc:
         await bad_ext.extract("Sample 0072", _ctx())
@@ -84,7 +100,12 @@ async def test_extract_rejects_malformed_json_and_strips_forbidden_lifecycle_fie
     # Prompt injection attempt returning state='accepted' / actor_id must be rejected or stripped
     injected = {
         "intent": "update",
-        "proposed_fields": {"sample_id": "0072", "state": "accepted", "actor_id": "coord_meera", "role": "coordinator"},
+        "proposed_fields": {
+            "sample_id": "0072",
+            "state": "accepted",
+            "actor_id": "coord_meera",
+            "role": "coordinator",
+        },
         "date_mentions": {},
         "ambiguous_fields": [],
         "evidence_spans": {},
@@ -113,7 +134,9 @@ async def test_extract_timeout_and_quota_handling() -> None:
     assert exc_to.value.status_code == 504
 
     with pytest.raises(VoiceGatewayError) as exc_q:
-        await _make_extractor(lambda req: httpx.Response(429, json={"error": "quota"})).extract("Sample 0072", _ctx())
+        await _make_extractor(lambda req: httpx.Response(429, json={"error": "quota"})).extract(
+            "Sample 0072", _ctx()
+        )
     assert exc_q.value.code == "USAGE_LIMIT"
     assert exc_q.value.status_code == 429
 
@@ -137,9 +160,7 @@ async def test_gemini_thinking_config_only_on_25_models() -> None:
         )
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    ext_35 = GeminiExtractor(
-        api_key="test-key", model="gemini-3.5-flash-lite", http_client=client
-    )
+    ext_35 = GeminiExtractor(api_key="test-key", model="gemini-3.5-flash-lite", http_client=client)
     ext_25 = GeminiExtractor(api_key="test-key", model="gemini-2.5-flash", http_client=client)
     await ext_35.extract("Sample 0072", _ctx())
     await ext_25.extract("Sample 0072", _ctx())

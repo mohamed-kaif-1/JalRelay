@@ -133,7 +133,9 @@ class MockStore:
             return rep["owner_id"] == actor["actor_id"]
         return rep["state"] != "draft"
 
-    def issue_confirmation(self, rep: dict[str, Any], language: str, tts_fail: bool) -> dict[str, Any]:
+    def issue_confirmation(
+        self, rep: dict[str, Any], language: str, tts_fail: bool
+    ) -> dict[str, Any]:
         token = f"tok-{uuid4().hex[:12]}"
         expires = (datetime.now(UTC) + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.confirmations[token] = {

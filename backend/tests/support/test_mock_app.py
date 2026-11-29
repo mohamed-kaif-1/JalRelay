@@ -53,7 +53,11 @@ def test_no_key_ambiguity_stale_quota_timeout_and_tts_failure() -> None:
     # Stale version 409
     stale = client.patch(
         "/api/v1/reports/rep-0072-draft",
-        json={"expected_version": 1, "fields": {"source_id": "src_school_entrance"}, "request_id": "req-stale"},
+        json={
+            "expected_version": 1,
+            "fields": {"source_id": "src_school_entrance"},
+            "request_id": "req-stale",
+        },
         headers=headers,
     )
     assert stale.status_code == 409
@@ -129,12 +133,22 @@ def test_confirmation_replay_review_and_lookup() -> None:
 
     sub1 = client.post(
         "/api/v1/reports/rep-0072-draft/submit",
-        json={"token": token, "expected_version": 2, "request_id": "req-sub-1", "confirmation_method": "button"},
+        json={
+            "token": token,
+            "expected_version": 2,
+            "request_id": "req-sub-1",
+            "confirmation_method": "button",
+        },
         headers=headers,
     )
     sub2 = client.post(
         "/api/v1/reports/rep-0072-draft/submit",
-        json={"token": token, "expected_version": 2, "request_id": "req-sub-1", "confirmation_method": "button"},
+        json={
+            "token": token,
+            "expected_version": 2,
+            "request_id": "req-sub-1",
+            "confirmation_method": "button",
+        },
         headers=headers,
     )
     assert sub1.status_code == 200
@@ -143,23 +157,45 @@ def test_confirmation_replay_review_and_lookup() -> None:
     # Changed payload with same request_id -> 409 REQUEST_ID_REUSED
     reused = client.post(
         "/api/v1/reports/rep-0072-draft/submit",
-        json={"token": token, "expected_version": 99, "request_id": "req-sub-1", "confirmation_method": "button"},
+        json={
+            "token": token,
+            "expected_version": 99,
+            "request_id": "req-sub-1",
+            "confirmation_method": "button",
+        },
         headers=headers,
     )
     assert reused.status_code == 409
     assert reused.json()["error"]["code"] == "REQUEST_ID_REUSED"
 
     # Lookup none / one / multiple
-    none_res = client.post("/api/v1/lookup", json={"sample_id": "9999", "language": "en", "request_id": "req-l0"}, headers=headers)
+    none_res = client.post(
+        "/api/v1/lookup",
+        json={"sample_id": "9999", "language": "en", "request_id": "req-l0"},
+        headers=headers,
+    )
     assert none_res.json()["data"]["kind"] == "none"
-    mult_res = client.post("/api/v1/lookup", json={"sample_id": "0072", "language": "en", "request_id": "req-lm"}, headers=headers)
+    mult_res = client.post(
+        "/api/v1/lookup",
+        json={"sample_id": "0072", "language": "en", "request_id": "req-lm"},
+        headers=headers,
+    )
     assert mult_res.json()["data"]["kind"] == "multiple"
 
     # Switch to coordinator & test mandatory reason on request_information
-    client.post("/api/v1/sessions/actor", json={"actor_id": "coord_meera", "request_id": "req-act"}, headers=headers)
+    client.post(
+        "/api/v1/sessions/actor",
+        json={"actor_id": "coord_meera", "request_id": "req-act"},
+        headers=headers,
+    )
     bad_rev = client.post(
         "/api/v1/reports/rep-0072-draft/review",
-        json={"action": "request_information", "reason": "  ", "expected_version": 3, "request_id": "req-rev0"},
+        json={
+            "action": "request_information",
+            "reason": "  ",
+            "expected_version": 3,
+            "request_id": "req-rev0",
+        },
         headers=headers,
     )
     assert bad_rev.status_code == 422

@@ -15,8 +15,16 @@ MOCK_SESSION_COOKIE = "jalrelay_mock_session"
 
 SEED_ACTORS: list[dict[str, Any]] = [
     {"actor_id": "vol_ananya", "role": "volunteer", "display_name": "Ananya (Sample Volunteer 1)"},
-    {"actor_id": "vol_karthik", "role": "volunteer", "display_name": "Karthik (Sample Volunteer 2)"},
-    {"actor_id": "coord_meera", "role": "coordinator", "display_name": "Meera (Sample Coordinator)"},
+    {
+        "actor_id": "vol_karthik",
+        "role": "volunteer",
+        "display_name": "Karthik (Sample Volunteer 2)",
+    },
+    {
+        "actor_id": "coord_meera",
+        "role": "coordinator",
+        "display_name": "Meera (Sample Coordinator)",
+    },
 ]
 
 SEED_SOURCES: list[dict[str, Any]] = [

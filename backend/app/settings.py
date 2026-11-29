@@ -19,8 +19,8 @@ def _load_env_file() -> dict[str, str]:
                         v = v.strip().strip("'\"")
                         if k:
                             loaded[k] = v
-            except Exception:
-                pass
+            except OSError:
+                return loaded
             break
     return loaded
 

@@ -37,10 +37,16 @@ async def test_transcribe_success_and_tanglish_mode_mapping() -> None:
     captured: list[tuple[str, str, bytes]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        captured.append((str(request.url), request.headers.get("api-subscription-key", ""), request.content))
+        captured.append(
+            (str(request.url), request.headers.get("api-subscription-key", ""), request.content)
+        )
         return httpx.Response(
             200,
-            json={"request_id": "req-sarvam-1", "transcript": "Sample 0072 blackened", "language_code": "ta-IN"},
+            json={
+                "request_id": "req-sarvam-1",
+                "transcript": "Sample 0072 blackened",
+                "language_code": "ta-IN",
+            },
         )
 
     client = _make_client(handler)
@@ -67,7 +73,9 @@ async def test_transcribe_rejects_oversized_and_empty_audio_before_http() -> Non
 
     client = _make_client(handler)
     with pytest.raises(VoiceGatewayError) as big:
-        await client.transcribe(AudioInput(content=b"x" * (5 * 1024 * 1024 + 1), mime_type="audio/webm"), "en")
+        await client.transcribe(
+            AudioInput(content=b"x" * (5 * 1024 * 1024 + 1), mime_type="audio/webm"), "en"
+        )
     assert big.value.code == "AUDIO_TOO_LARGE"
     assert big.value.status_code == 413
     assert not called

@@ -2,7 +2,9 @@ name: Backend Docker
 
 on:
   push:
-    branches: [dev/backend]
+    branches: [dev/backend, dev/frontend, main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -74,6 +76,8 @@ jobs:
           assert all(not Path(name).exists() for name in (".env", "tests", "recordings"))
           PY
           python ci/verify_runtime.py
+          DEV_IMG="$(docker compose --profile dev config --images | grep -E '[-_]dev$' | head -n 1)"
+          docker run --rm --network host -e JALRELAY_TEST_BASE_URL=http://localhost:3000 "$DEV_IMG" python -m pytest -q tests/e2e/test_typed_and_voice_journeys.py
       - name: Stop isolated CI services
         if: always()
         run: docker compose down

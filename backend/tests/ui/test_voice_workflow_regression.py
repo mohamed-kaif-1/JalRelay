@@ -3,9 +3,9 @@
 import datetime
 import io
 import wave
-import pytest
-from app.contracts import ProviderCapabilities, ReportFields, SessionResult, Source, SourceNames, TurnContext
+
 from app.api.audio import canonical_wav
+from app.contracts import ProviderCapabilities, ReportFields, Source, SourceNames, TurnContext
 from app.settings import Settings
 from app.voice.gemini import GeminiExtractor
 
@@ -26,7 +26,7 @@ def test_wav_encoding_matches_python_wave_specification():
     sample_rate = 16000
     num_samples = 8000  # 0.5 seconds
     data_size = num_samples * 2
-    
+
     # Pack header matching wav.js
     header = bytearray(44)
     header[0:4] = b"RIFF"
@@ -42,10 +42,10 @@ def test_wav_encoding_matches_python_wave_specification():
     header[34:36] = (16).to_bytes(2, "little")  # bit depth
     header[36:40] = b"data"
     header[40:44] = data_size.to_bytes(4, "little")
-    
+
     samples = bytes(num_samples * 2)  # silence
     raw_wav = bytes(header) + samples
-    
+
     # Must be accepted by wave module and canonical_wav validator
     settings = Settings()
     verified_wav = canonical_wav(raw_wav, settings)

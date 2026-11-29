@@ -45,7 +45,9 @@ class SarvamClient:
         timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
-        self._api_key = (api_key if api_key is not None else os.getenv("SARVAM_API_KEY", "")).strip()
+        self._api_key = (
+            api_key if api_key is not None else os.getenv("SARVAM_API_KEY", "")
+        ).strip()
         self._stt_model = stt_model or os.getenv("SARVAM_STT_MODEL", "saaras:v4")
         self._tts_model = tts_model or os.getenv("SARVAM_TTS_MODEL", "bulbul:v3")
         self._tts_voice = (tts_voice or os.getenv("SARVAM_TTS_VOICE", "ishita")).lower()
@@ -69,7 +71,9 @@ class SarvamClient:
         audio_mime = getattr(audio, "mime", getattr(audio, "mime_type", ""))
         base_mime = _normalize_mime(audio_mime)
         if base_mime and base_mime not in ALLOWED_MIME_PREFIXES:
-            raise VoiceGatewayError("VALIDATION_ERROR", f"Unsupported audio format: {base_mime}.", 422)
+            raise VoiceGatewayError(
+                "VALIDATION_ERROR", f"Unsupported audio format: {base_mime}.", 422
+            )
 
         mode, lang_code = self._stt_params(language)
         data: dict[str, str] = {
@@ -84,7 +88,9 @@ class SarvamClient:
         resp = await self._post(
             "/speech-to-text",
             data=data,
-            files={"file": (audio.filename or "clip.webm", audio.content, base_mime or "audio/webm")},
+            files={
+                "file": (audio.filename or "clip.webm", audio.content, base_mime or "audio/webm")
+            },
         )
         elapsed_ms = int((time.monotonic() - started) * 1000)
 
@@ -164,7 +170,12 @@ class SarvamClient:
         try:
             if self._http_client is not None:
                 resp = await self._http_client.post(
-                    url, headers=headers, data=data, files=files, json=json_body, timeout=self._timeout
+                    url,
+                    headers=headers,
+                    data=data,
+                    files=files,
+                    json=json_body,
+                    timeout=self._timeout,
                 )
             else:
                 async with httpx.AsyncClient(timeout=self._timeout) as client:
@@ -187,7 +198,9 @@ class SarvamClient:
             ) from exc
 
         if resp.status_code == 429:
-            raise VoiceGatewayError("USAGE_LIMIT", "Sarvam provider rate or quota limit reached.", 429)
+            raise VoiceGatewayError(
+                "USAGE_LIMIT", "Sarvam provider rate or quota limit reached.", 429
+            )
         if resp.status_code in (401, 403):
             raise VoiceGatewayError("PROVIDER_UNAVAILABLE", "Sarvam authentication failed.", 503)
         if resp.status_code >= 400:
