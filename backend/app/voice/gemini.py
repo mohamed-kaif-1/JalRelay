@@ -1,4 +1,4 @@
-"""Direct HTTPX adapter for Gemini structured extraction (gemini-2.5-flash-lite)."""
+"""Direct HTTPX adapter for Gemini structured extraction (gemini-3.5-flash-lite)."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ class GeminiExtractor:
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._api_key = (api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")).strip()
-        self._model = model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+        self._model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout_seconds
         self._http_client = http_client
@@ -103,6 +103,14 @@ class GeminiExtractor:
         if not clean_transcript:
             raise VoiceGatewayError("VALIDATION_ERROR", "Transcript cannot be empty.", 422)
 
+        generation_config: dict[str, Any] = {
+            "temperature": 0,
+            "maxOutputTokens": 2048,
+            "responseMimeType": "application/json",
+            "responseJsonSchema": EXTRACTION_JSON_SCHEMA,
+        }
+        if self._model.startswith("gemini-2.5"):
+            generation_config["thinkingConfig"] = {"thinkingBudget": 0}
         prompt = self._build_prompt(clean_transcript, context)
         body = {
             "systemInstruction": {
@@ -119,13 +127,7 @@ class GeminiExtractor:
                 ]
             },
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "temperature": 0,
-                "maxOutputTokens": 2048,
-                "responseMimeType": "application/json",
-                "responseJsonSchema": EXTRACTION_JSON_SCHEMA,
-                "thinkingConfig": {"thinkingBudget": 0},
-            },
+            "generationConfig": generation_config,
         }
         url = f"{self._base_url}/v1beta/models/{self._model}:generateContent"
         headers = {"x-goog-api-key": self._api_key, "Content-Type": "application/json"}

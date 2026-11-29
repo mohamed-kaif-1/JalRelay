@@ -35,7 +35,7 @@ class Settings:
     sarvam_stt_model: str = "saaras:v4"
     sarvam_tts_model: str = "bulbul:v3"
     sarvam_tts_voice: str = "ishita"
-    gemini_model: str = "gemini-2.5-flash-lite"
+    gemini_model: str = "gemini-3.5-flash-lite"
     provider_timeout_seconds: int = 30
     max_audio_bytes: int = 5 * 1024 * 1024
     max_audio_seconds: int = 25
@@ -50,33 +50,43 @@ class Settings:
         merged = {**file_env, **current_env}
         defaults = cls()
         return cls(
-            database_path=merged.get("JALRELAY_DATABASE_PATH", defaults.database_path),
-            origin=merged.get("JALRELAY_ORIGIN", defaults.origin),
-            timezone=merged.get("JALRELAY_TIMEZONE", defaults.timezone),
+            database_path=_non_empty(merged, "JALRELAY_DATABASE_PATH", defaults.database_path),
+            origin=_non_empty(merged, "JALRELAY_ORIGIN", defaults.origin),
+            timezone=_non_empty(merged, "JALRELAY_TIMEZONE", defaults.timezone),
             sarvam_api_key=merged.get("SARVAM_API_KEY", "").strip(),
             gemini_api_key=merged.get("GEMINI_API_KEY", "").strip(),
-            sarvam_stt_model=merged.get("SARVAM_STT_MODEL", defaults.sarvam_stt_model),
-            sarvam_tts_model=merged.get("SARVAM_TTS_MODEL", defaults.sarvam_tts_model),
-            sarvam_tts_voice=merged.get("SARVAM_TTS_VOICE", defaults.sarvam_tts_voice),
-            gemini_model=merged.get("GEMINI_MODEL", defaults.gemini_model),
+            sarvam_stt_model=_non_empty(merged, "SARVAM_STT_MODEL", defaults.sarvam_stt_model),
+            sarvam_tts_model=_non_empty(merged, "SARVAM_TTS_MODEL", defaults.sarvam_tts_model),
+            sarvam_tts_voice=_non_empty(merged, "SARVAM_TTS_VOICE", defaults.sarvam_tts_voice),
+            gemini_model=_non_empty(merged, "GEMINI_MODEL", defaults.gemini_model),
             provider_timeout_seconds=_positive_int(
                 merged, "PROVIDER_TIMEOUT_SECONDS", defaults.provider_timeout_seconds
             ),
             max_audio_bytes=_positive_int(merged, "MAX_AUDIO_BYTES", defaults.max_audio_bytes),
-            max_audio_seconds=_positive_int(merged, "MAX_AUDIO_SECONDS", defaults.max_audio_seconds),
+            max_audio_seconds=_positive_int(
+                merged, "MAX_AUDIO_SECONDS", defaults.max_audio_seconds
+            ),
             max_provider_calls_per_session=_positive_int(
                 merged, "MAX_PROVIDER_CALLS_PER_SESSION", defaults.max_provider_calls_per_session
             ),
             max_provider_calls_per_day=_positive_int(
                 merged, "MAX_PROVIDER_CALLS_PER_DAY", defaults.max_provider_calls_per_day
             ),
-            log_level=merged.get("LOG_LEVEL", defaults.log_level).upper(),
+            log_level=_non_empty(merged, "LOG_LEVEL", defaults.log_level).upper(),
         )
 
 
+def _non_empty(env: Mapping[str, str], name: str, default: str) -> str:
+    value = env.get(name, "").strip()
+    return value if value else default
+
+
 def _positive_int(env: Mapping[str, str], name: str, default: int) -> int:
+    raw = env.get(name, "").strip()
+    if not raw:
+        return default
     try:
-        value = int(env.get(name, str(default)))
+        value = int(raw)
     except ValueError:
         raise ValueError(f"{name} must be a positive integer") from None
     if value < 1:

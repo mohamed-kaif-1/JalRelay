@@ -116,3 +116,32 @@ async def test_extract_timeout_and_quota_handling() -> None:
         await _make_extractor(lambda req: httpx.Response(429, json={"error": "quota"})).extract("Sample 0072", _ctx())
     assert exc_q.value.code == "USAGE_LIMIT"
     assert exc_q.value.status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_gemini_thinking_config_only_on_25_models() -> None:
+    payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payloads.append(json.loads(request.content.decode("utf-8")))
+        extracted = {
+            "intent": "update",
+            "proposed_fields": {"sample_id": "0072", "appearance": "blackened"},
+            "date_mentions": {},
+            "ambiguous_fields": [],
+            "evidence_spans": {"sample_id": "0072"},
+        }
+        return httpx.Response(
+            200,
+            json={"candidates": [{"content": {"parts": [{"text": json.dumps(extracted)}]}}]},
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    ext_35 = GeminiExtractor(
+        api_key="test-key", model="gemini-3.5-flash-lite", http_client=client
+    )
+    ext_25 = GeminiExtractor(api_key="test-key", model="gemini-2.5-flash", http_client=client)
+    await ext_35.extract("Sample 0072", _ctx())
+    await ext_25.extract("Sample 0072", _ctx())
+    assert "thinkingConfig" not in payloads[0]["generationConfig"]
+    assert payloads[1]["generationConfig"]["thinkingConfig"] == {"thinkingBudget": 0}
