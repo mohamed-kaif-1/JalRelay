@@ -28,12 +28,19 @@
   --color-rec-soft: #FFE4E6;
   --color-rec-ink: #FFFFFF;
 
-  /* ── Champagne gold accents ─────────────────────────────────── */
+  /* ── Champagne gold & header tokens ─────────────────────────── */
   --color-gold: #B18A4D;         /* champagne gold */
+  --color-gold-light: #DEC18B;   /* light champagne gold */
   --color-gold-deep: #9C7941;    /* antique gold */
   --color-gold-soft: #EADCC0;    /* soft champagne */
   --color-gold-surface: #F7F1E5; /* pale gold surface */
   --color-gold-ink: #26231F;     /* text on gold – warm ink */
+  --color-header-bg: #F8F6F1;    /* warm ivory header surface */
+  --color-charcoal: #292620;     /* primary charcoal */
+  --color-warm-white: #FFFEFA;   /* warm white on charcoal */
+  --color-header-border: #E4DBCC;/* header & island border */
+  --color-header-muted: #82796C; /* muted header text/icons */
+  --color-champagne-hover: #EDE2CC; /* soft champagne hover */
 
   /* ── Semantic status (≥ 4.5:1 contrast, unchanged) ─────────── */
   --color-info: #1E40AF;

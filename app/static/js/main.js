@@ -15,10 +15,20 @@ import {
 const api = createApiClient(() => state.csrfToken);
 
 const actorSelect = document.getElementById("actor-select");
+const actorAvatar = document.getElementById("actor-avatar");
+const actorShortLabel = document.getElementById("actor-short-label");
 const langSelect = document.getElementById("lang-select");
-const envBadge = document.getElementById("env-badge");
+const langShortLabel = document.getElementById("lang-short-label");
+const navIsland = document.querySelector(".nav-island");
+const navPill = document.querySelector(".nav-pill-indicator");
 const globalBanner = document.getElementById("global-banner");
 const recBadgeText = document.getElementById("rec-state-text");
+
+const LANG_SHORT_CODES = {
+  en: { code: "EN", name: "English" },
+  ta: { code: "TA", name: "தமிழ் (Tamil)" },
+  tanglish: { code: "TN", name: "Tanglish" },
+};
 
 const tabs = {
   report: document.getElementById("tab-report"),
@@ -54,6 +64,18 @@ let confirmView;
 let reviewView;
 let lookupView;
 
+function updateNavPill() {
+  if (!navIsland || !navPill) return;
+  const activeBtn = tabs[state.activeView];
+  if (!activeBtn) return;
+  const x = activeBtn.offsetLeft - 4;
+  const w = activeBtn.offsetWidth;
+  if (w <= 0) return;
+  navIsland.classList.add("has-pill-indicator");
+  navPill.style.width = `${w}px`;
+  navPill.style.transform = `translateX(${x}px)`;
+}
+
 function switchTab(target) {
   state.activeView = target;
   for (const [key, btn] of Object.entries(tabs)) {
@@ -61,7 +83,26 @@ function switchTab(target) {
     btn.setAttribute("aria-selected", String(active));
     views[key].hidden = !active;
   }
+  updateNavPill();
   if (target === "review") reviewView.renderQueue();
+}
+
+function syncActorDisplay() {
+  const actor = state.actors.find((a) => a.actor_id === actorSelect.value) || state.activeActor;
+  if (!actor) return;
+  const shortName = actor.display_name.split(/\s*\(/)[0].trim() || actor.display_name;
+  if (actorAvatar) actorAvatar.textContent = shortName.charAt(0).toUpperCase();
+  if (actorShortLabel) actorShortLabel.textContent = shortName;
+  actorSelect.setAttribute("aria-label", `Actor: ${actor.display_name} (${actor.role})`);
+}
+
+function syncLanguageDisplay() {
+  const entry = LANG_SHORT_CODES[state.language] || {
+    code: String(state.language || "EN").slice(0, 2).toUpperCase(),
+    name: state.language,
+  };
+  if (langShortLabel) langShortLabel.textContent = entry.code;
+  langSelect.setAttribute("aria-label", `Language: ${entry.name}`);
 }
 
 function renderActors() {
@@ -73,6 +114,7 @@ function renderActors() {
     actorSelect.appendChild(opt);
   }
   if (state.activeActor) actorSelect.value = state.activeActor.actor_id;
+  syncActorDisplay();
 }
 
 function applySession(sessionRes) {
@@ -82,9 +124,6 @@ function applySession(sessionRes) {
   state.activeActor = s.active_actor;
   state.csrfToken = s.csrf_token;
   state.capabilities = s.provider_capabilities;
-  envBadge.textContent = s.provider_capabilities?.stt
-    ? state.isMock ? "Mock Mode (Synthetic)" : "Synthetic Demo (Voice)"
-    : state.isMock ? "Mock Mode (No-Key)" : "Synthetic Demo (No-Key)";
   renderActors();
 }
 
@@ -111,10 +150,15 @@ function applyLanguageUi() {
   document.documentElement.lang = lang === "ta" ? "ta" : "en";
   const copy = UI_COPY[lang] || UI_COPY.en;
   if (copy.tabs) {
-    if (tabs.report) tabs.report.textContent = copy.tabs.report;
-    if (tabs.lookup) tabs.lookup.textContent = copy.tabs.lookup;
-    if (tabs.review) tabs.review.textContent = copy.tabs.review;
+    for (const [key, btn] of Object.entries(tabs)) {
+      if (!btn || !copy.tabs[key]) continue;
+      const lbl = btn.querySelector(".tab-label");
+      if (lbl) lbl.textContent = copy.tabs[key];
+      else btn.textContent = copy.tabs[key];
+    }
   }
+  syncLanguageDisplay();
+  window.requestAnimationFrame(updateNavPill);
   document.getElementById("heading-report").textContent = copy.reportTitle;
   document.getElementById("heading-lookup").textContent = copy.lookupTitle;
   document.getElementById("heading-review").textContent = copy.reviewTitle;
@@ -140,6 +184,7 @@ function applyLanguageUi() {
     if (val && copy.appearances?.[val]) btn.textContent = copy.appearances[val];
   });
   reportView.renderSources();
+  reportView.renderDraftSelector();
   reportView.renderCurrentReport();
   lookupView.renderSources();
   reviewView.renderQueue();
@@ -191,6 +236,8 @@ async function bootstrap() {
     applyLanguageUi();
   });
 
+  window.addEventListener("resize", updateNavPill);
+
   try {
     const sess = await api.bootstrapSession(newRequestId());
     applySession(sess);
@@ -201,6 +248,7 @@ async function bootstrap() {
     lookupView.updateVoiceCapability();
     await reloadReports();
     applyLanguageUi();
+    updateNavPill();
   } catch (err) {
     globalBanner.textContent = `Startup failed: ${err.message}`;
     globalBanner.hidden = false;
