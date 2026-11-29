@@ -121,9 +121,10 @@ class GeminiExtractor:
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
                 "temperature": 0,
-                "maxOutputTokens": 512,
+                "maxOutputTokens": 2048,
                 "responseMimeType": "application/json",
                 "responseJsonSchema": EXTRACTION_JSON_SCHEMA,
+                "thinkingConfig": {"thinkingBudget": 0},
             },
         }
         url = f"{self._base_url}/v1beta/models/{self._model}:generateContent"

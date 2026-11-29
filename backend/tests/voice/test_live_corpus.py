@@ -35,7 +35,8 @@ async def test_live_provider_smoke_extraction_and_tts() -> None:
         ],
     )
     ex = await gw.extract("School entrance tap sample 0072 yesterday 7 am observed today 8 am blackened.", ctx)
-    assert ex.proposed_fields.get("sample_id") == "0072"
+    sample_id = getattr(ex.proposed_fields, "sample_id", None) or (ex.proposed_fields.get("sample_id") if isinstance(ex.proposed_fields, dict) else None)
+    assert sample_id == "0072"
     au = await gw.synthesize("Sample 0072 confirmed.", "en")
     assert len(au.content) > 100
     assert au.mime_type == "audio/mpeg"
@@ -62,9 +63,11 @@ async def test_live_30_utterance_extraction_corpus() -> None:
         exp = case["expected"]
         ok = ex.intent == exp["intent"]
         if "sample_id" in exp:
-            ok = ok and ex.proposed_fields.get("sample_id") == exp["sample_id"]
+            sid = getattr(ex.proposed_fields, "sample_id", None) or (ex.proposed_fields.get("sample_id") if isinstance(ex.proposed_fields, dict) else None)
+            ok = ok and sid == exp["sample_id"]
         if "appearance" in exp:
-            ok = ok and ex.proposed_fields.get("appearance") == exp["appearance"]
+            app_val = getattr(ex.proposed_fields, "appearance", None) or (ex.proposed_fields.get("appearance") if isinstance(ex.proposed_fields, dict) else None)
+            ok = ok and app_val == exp["appearance"]
         if ok:
             scores[case["language"]] += 1
 
